@@ -34,7 +34,6 @@
       "items": { "$ref": "#/$defs/line_text" }
     }
   },
-  "patternProperties": { "^x-": true },
   "additionalProperties": false,
   "dependentRequired": {
     "start_date": ["start_time"],
@@ -74,7 +73,6 @@
           "items": { "$ref": "#/$defs/signal" }
         }
       },
-      "patternProperties": { "^x-": true },
       "additionalProperties": false
     },
     "signal": {
@@ -98,7 +96,6 @@
           "maximum": 32767
         }
       },
-      "patternProperties": { "^x-": true },
       "additionalProperties": false
     },
     "segment": {
@@ -113,7 +110,6 @@
         },
         "length": { "type": "integer", "minimum": 0 }
       },
-      "patternProperties": { "^x-": true },
       "additionalProperties": false
     }
   }

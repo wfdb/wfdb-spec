@@ -75,21 +75,9 @@ of the form `"MAJOR.MINOR"`.
 - A new **major** version may make any change. A reader must refuse a
   header whose major version it does not support.
 
-Each version has its own schema, which accepts only headers of that
+A header must contain only the keys defined by its version. Each
+version has its own schema, which accepts only headers of that
 version.
-
-### Extension Keys
-
-Any object in a JSON header may contain keys that start with `x-` (for
-example, `x-device-serial`). This specification will never define such
-keys. They are available for experiments and for data that is specific
-to one application. Readers must ignore extension keys that they do
-not understand.
-
-Extension keys should not be used for information about the subject
-(such as age, sex or diagnosis). That information belongs in a
-separate file of the database, where it can be maintained and
-de-identified in one place.
 
 ## Record Fields
 
@@ -277,8 +265,6 @@ that describes the same record. In particular:
   is written after the signal (or segment) lines, as `#` followed by a
   space and the comment. The position of comments placed between
   classic header lines is not kept.
-- Extension keys (`x-...`) cannot be stored in the classic syntax, and
-  are lost when converting to it.
 
 ## Examples
 
