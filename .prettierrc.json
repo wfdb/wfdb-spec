@@ -1,4 +1,7 @@
 {
   "proseWrap": "always",
-  "printWidth": 70
+  "printWidth": 70,
+  "overrides": [
+    { "files": "*.yml", "options": { "proseWrap": "preserve" } }
+  ]
 }
