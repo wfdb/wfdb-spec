@@ -1,7 +1,10 @@
-# WFDB Signals
+# Signal Files
+
+> This section is normative.
 
 A WFDB signal file stores consecutive samples of digital signal
-values.
+values, for one or more of the [signals](../model/signals.md) of a
+record.
 
 ## Storage
 
@@ -37,8 +40,8 @@ etc.
 
 Signal files should, have the `.dat` file extension. Though
 technically, they are not required to, as long as the file name
-matches the dat file name specified in the [header file](./HEADERS.md)
-identifying it.
+matches the dat file name specified in the
+[header file](./header-files.md) identifying it.
 
 Signal file names are case sensitive, and should only contain
 alphanumerics, hyphens, and underscores only.
@@ -47,6 +50,10 @@ alphanumerics, hyphens, and underscores only.
 
 There are several WFDB signal file formats, and all of them support
 multiplexed signals.
+
+> **To do:** Describe format 0 (no signal file), and formats 508, 516
+> and 524, which store samples compressed with FLAC (see
+> [#10](https://github.com/wfdb/wfdb-spec/issues/10)).
 
 ### Format 8
 
@@ -131,6 +138,13 @@ bits, the third from the next 10 bits, and the two most significant
 bits are unused. This process is repeated for each successive set of
 three samples.
 
+> **To do:** Describe how a file whose number of samples is not a
+> multiple of three ends (see
+> [#8](https://github.com/wfdb/wfdb-spec/discussions/8)).
+
 ## Missing Values
 
-TODO(bemoody): Add invalid sample representation for all file formats.
+> **To do:** Add the invalid sample representation for all file
+> formats. In each format, invalid samples are represented by the
+> minimum possible value (see
+> [#8](https://github.com/wfdb/wfdb-spec/discussions/8)).

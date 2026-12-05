@@ -1,1 +1,0 @@
-# WFDB Annotations
