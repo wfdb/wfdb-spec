@@ -238,8 +238,7 @@ segments.
 
 Note that a segment may appear more than once in a multi-segment
 record, as in this sample, and that storage formats may vary between
-segments. The second segment is a null segment of length 1800.
-
-> **To do:** The second segment is named "null", not '~', so it is an
-> ordinary record named "null" rather than a null segment. Correct
-> either the example or the description.
+segments. The second segment is an ordinary record named "null", whose
+signals are in format 0: they have no signal file, and every sample
+reads as zero. The other segments are in format 8. (A null segment
+would instead be written with the record name '~'.)

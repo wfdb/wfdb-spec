@@ -59,9 +59,10 @@ Two types of multi-segment records are defined.
 
 Variable-layout records may contain null segments. A null segment has
 a length (its number of samples per signal), but no header or signal
-files. When read, these samples have a NaN value.
+files. When read, these samples are invalid.
 
-> **To do:** WFDB samples are integers, so "NaN" is not precise (see
-> [#8](https://github.com/wfdb/wfdb-spec/discussions/8)). Define how
-> these samples are represented, together with invalid sample values
-> in [Signal Files](../encodings/signal-files.md#missing-values).
+> **To do:** Define how invalid samples are represented when a record
+> is read, together with invalid sample values in
+> [Signal Files](../encodings/signal-files.md#missing-values). The
+> WFDB Application Guide gives these samples the value
+> `WFDB_INVALID_DATA`.
