@@ -9,9 +9,10 @@ available WFDB software packages.
 
 ## WFDB File Specifications
 
-The specification details a set of [signal](./spec/SIGNALS.md) and
-[annotation](./spec/ANNOTATIONS.md) file formats, known as "WFDB
-format."
+The specification details a set of
+[signal](./spec/encodings/signal-files.md) and
+[annotation](./spec/encodings/annotation-files.md) file formats, known
+as "WFDB format."
 
 These file formats were invented along with, and used by, the original
 WFDB software package. Traditionally, the software package and the
