@@ -63,3 +63,6 @@ We aim to keep issues clean in order to facilitate better task
 tracking. Please raise issues/discussions about specific
 implementation packages in their respective repositories rather than
 here.
+
+To propose a change to the specification, see
+[CONTRIBUTING.md](./CONTRIBUTING.md).
