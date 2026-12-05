@@ -28,7 +28,7 @@ specify associated annotation files, therefore the annotations are not
 considered _part of_ the record. Annotation files are identified to be
 associated with a record primarily by having the first parts of their
 file names fully matching that of the record. ie. `<record_name>.qrs`.
-See the [annotations page](./ANNOTATIONS) for details.
+See the [annotations page](./ANNOTATIONS.md) for details.
 
 ## Examples
 
