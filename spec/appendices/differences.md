@@ -1,0 +1,86 @@
+# Differences from the WFDB Application Guide
+
+> This section is informative.
+
+Before this specification, the WFDB format was described by the
+[WFDB Application Guide](https://physionet.org/physiotools/wag/)
+(pages
+[header(5)](https://physionet.org/physiotools/wag/header-5.htm),
+[signal(5)](https://physionet.org/physiotools/wag/signal-5.htm) and
+[annot(5)](https://physionet.org/physiotools/wag/annot-5.htm)), and by
+the behavior of the WFDB Software Package. This specification is based
+on both. Where they differ from each other, or from records in
+published databases, this specification makes a choice, listed here.
+
+## Records
+
+- **Hyphens in record names.** The Application Guide allows letters,
+  digits and underscores. Published databases also use hyphens (for
+  example, the MIMIC-III Waveform Database Matched Subset, whose
+  records have names such as `p000878-2137-10-26-16-57`), and the WFDB
+  Software Package reads them. This specification allows hyphens,
+  except as the first character, which command-line tools would read
+  as an option.
+- **Base time.** The Application Guide gives the form `HH:MM:SS`. The
+  WFDB Software Package also reads fractional seconds, to a resolution
+  of one millisecond, and the forms `MM:SS` and `SS`, and published
+  records use them. This specification allows fractional seconds, and
+  recommends that readers accept the shorter forms.
+- **Base time not given.** The Application Guide says that software
+  assumes midnight when the base time is not given. This specification
+  treats it as unknown, so that readers do not report a start time
+  that was never recorded.
+- **Number of frames.** The Application Guide calls this field the
+  "number of samples per signal". It counts frames, which differs from
+  the number of samples of a signal with more than one sample per
+  frame, so this specification names it accordingly.
+
+## Signals
+
+- **File names.** The Application Guide allows signal file names to
+  include directories, and the name `-` for the standard input or
+  output. These depend on the computer that reads the record, so this
+  specification requires signal files to be in the same directory as
+  the header file.
+- **Default ADC resolution.** The Application Guide gives 12 bits for
+  amplitude formats and 10 bits for difference formats. The WFDB
+  Software Package uses a value that depends on the format (for
+  example, 12 bits for format 8), and this specification follows it.
+- **Format 0.** Up to version 10.3.16, the WFDB Software Package read
+  the samples of format 0 signals as the ADC zero, and the `null`
+  record supplied with it still describes them as zero. Since version
+  10.3.17, it reads them as invalid samples, and this specification
+  follows it.
+- **Invalid samples.** The Application Guide does not describe how
+  invalid samples are stored. This specification follows the WFDB
+  Software Package, which uses the smallest value of each format.
+- **Description length.** The Application Guide limits the file name
+  and description together to 80 characters. The WFDB Software Package
+  does not enforce this, so this specification recommends it for
+  compatibility, rather than requiring it.
+- **Fixed-layout segments.** The Application Guide says that
+  corresponding signals in the segments of a fixed-layout record
+  match, but that the WFDB Software Package does not enforce it. This
+  specification recommends it.
+
+## Header Files
+
+- **Text encoding.** The Application Guide describes header files as
+  ASCII. This specification allows UTF-8, and recommends ASCII.
+- **Line length.** The Application Guide limits lines to 255
+  characters. Version 10.7.0 of the WFDB Software Package removed the
+  limit. This specification has no limit, and recommends 255 bytes for
+  compatibility.
+- **Version line.** The `#wfdb` version line, read since version
+  10.4.0 of the WFDB Software Package, is not described in the
+  Application Guide. This specification describes it.
+
+## Annotation Files
+
+- **AHA format.** The Application Guide describes a second annotation
+  file format, used to exchange the AHA Database on tape. It is not
+  part of this specification.
+- **Definitions.** The Application Guide does not describe the
+  definitions at the start of an annotation file: custom annotation
+  types, and the time resolution (read since version 10.4.5 of the
+  WFDB Software Package). This specification describes them.

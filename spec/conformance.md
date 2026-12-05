@@ -2,14 +2,50 @@
 
 > This section is normative.
 
-This page will describe what software must do to read and write WFDB
-records that conform to this specification.
+This section says what it means for files and software to conform to
+this specification. The requirements themselves are given in the other
+sections; this section collects the most important ones.
 
-> **To do:** Collect the requirements on readers and writers that are
-> currently spread through the other pages, for example that extra
-> signal lines in a header file are disregarded, and add what readers
-> should do with files that do not conform.
+## Files
+
+A record conforms to this specification if its header file, signal
+files and annotation files meet every requirement (MUST and MUST NOT)
+of the [data model](./README.md#contents) and the
+[encodings](./README.md#contents).
 
 ## Readers
 
+A conforming reader:
+
+- MUST read every conforming record correctly, for the parts of the
+  specification that it supports. For example, a reader that does not
+  support FLAC formats MUST report that it cannot read a format 516
+  signal, rather than return incorrect samples.
+- MUST apply the values of fields that are not given, as listed in the
+  [data model](./README.md#contents).
+- MUST treat the
+  [invalid sample values](./encodings/signal-files.md#invalid-samples)
+  of each format as invalid samples.
+- MUST ignore lines of a header file beyond the signal or segment
+  lines that the record line calls for, other than comment lines.
+- SHOULD verify [checksums](./model/signals.md#checksum) when it reads
+  a whole signal, and SHOULD report a mismatch.
+- SHOULD accept the forms of header files that older writers produced,
+  where this specification says so, such as base times without hours.
+
 ## Writers
+
+A conforming writer:
+
+- MUST write conforming records and annotation files.
+- MUST end every annotation file with an
+  [end of file word](./encodings/annotation-files.md#annotations).
+- SHOULD follow every recommendation (SHOULD) of the encodings, so
+  that older readers can read its files. In particular, it SHOULD use
+  only ASCII characters in header files, keep header lines to at most
+  255 bytes, and write the comments of a record as
+  [info strings](./encodings/header-files.md#comment-lines).
+- SHOULD give the
+  [number of frames](./model/records.md#number-of-frames) and the
+  [checksum](./model/signals.md#checksum) of every signal when they
+  are known.

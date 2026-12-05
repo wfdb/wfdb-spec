@@ -2,67 +2,91 @@
 
 > This section is normative.
 
-A multi-segment record is made of a sequence of one or more segments.
-It has the same [record fields](./records.md#record-fields) as a
-single-segment record, and its number of segments must be greater than
-zero.
+A **multi-segment record** is a sequence of one or more **segments**.
+Each segment is a single-segment record, with its own header and
+signal files in the same directory as the multi-segment record's
+header file. Readers present the signals of a multi-segment record as
+continuous signals: the frames of segment 0, followed by those of
+segment 1, and so on.
 
-A segment is simply an ordinary (single-segment) record, with its own
-header and signal files. By including segments in a multi-segment
-record, the signals within them can be read as if they were continuous
-signals, beginning with those in segment 0 and continuing with those
-in segment 1, with no need for applications to do anything special to
-move from one segment to another. The only restrictions are that
-segments cannot themselves contain other segments (they must be
-single-segment records), the sampling frequencies must not change from
-segment to segment, and the number of samples per signal must be
-defined for each segment.
+Segments make it possible to split a long recording into several
+files, to change signal formats or arrangements during a recording,
+and to reuse a record in several places (a segment can appear more
+than once).
 
-A segment may appear more than once in a multi-segment record, and
-storage formats may vary between segments.
+A multi-segment record has the same
+[record fields](./records.md#record-fields) as a single-segment
+record, and also:
+
+- a **number of signals**, which MUST equal the number of signals in
+  each segment of a fixed-layout record, or in the layout segment of a
+  variable-layout record, and
+- a list of one or more **segments**, each with the fields below.
+
+If the multi-segment record's
+[number of frames](./records.md#number-of-frames) is given, it MUST be
+the sum of the lengths of its segments.
 
 ## Segment Fields
 
-Each segment has the following fields, both required:
+| Field       | Meaning                                                       |
+| ----------- | ------------------------------------------------------------- |
+| Record name | The name of the segment's record, or none for a null segment. |
+| Length      | The number of frames in the segment.                          |
 
-- **Record name:** the name of the single-segment record that makes up
-  the segment. It follows the same rules as other
-  [record names](./records.md#record-names).
-- **Number of samples per signal:** this must match the number of
-  samples per signal of the single-segment record that makes up the
+The record of each segment:
+
+- MUST be a single-segment record,
+- MUST have the same sampling frequency as the multi-segment record,
+  and
+- MUST give its number of frames, which MUST equal the length of the
   segment.
-
-The number of samples per signal of the multi-segment record must be
-the sum of the lengths of its segments.
 
 ## Layouts
 
-Two types of multi-segment records are defined.
+A multi-segment record has one of two layouts.
 
-1. In a **fixed-layout** record, the arrangement of signals is
-   constant across all segments, and the signal gain, baseline, units,
-   ADC resolution and zero, and description match for corresponding
-   signals in all segments. Note, however, that it is not necessary to
-   use the same signal storage format in all segments, and significant
-   space savings may be possible in some cases by selecting an optimal
-   format for each segment. Each segment of a fixed-layout record is
-   an ordinary record containing one or more samples.
-2. In a **variable-layout** record, the arrangement of signals may
-   vary, signals may be absent in some segments, and the gains and
-   baselines may change between segments. A variable-layout record can
-   be identified by the presence of a layout segment, which must be
-   segment 0 and must have a length of 0 samples. The layout segment
-   has no associated signal files; its header file specifies the
-   desired arrangement of signals and their gains and baselines.
+### Fixed Layout
 
-## Null Segments
+Every segment has the same signals, in the same order. Corresponding
+signals in different segments SHOULD have the same ADC gain, baseline,
+units, ADC resolution, ADC zero and description. Their formats MAY
+differ, so that each segment can use the most compact format for its
+samples.
 
-Variable-layout records may contain null segments. A null segment has
-a length (its number of samples per signal), but no header or signal
-files. When read, these samples are invalid.
+Every segment of a fixed-layout record MUST have a length of at least
 
-> **To do:** Define how invalid samples are represented when a record
-> is read, together with invalid sample values in
-> [Signal Files](../encodings/signal-files.md#missing-values). The
-> WFDB Application Guide gives these samples the value
-> `WFDB_INVALID_DATA`.
+1.
+
+### Variable Layout
+
+Segments can have different signals, in different orders, and with
+different gains and baselines. A record has a variable layout when its
+first segment (segment 0) has a length of 0. That segment is the
+**layout segment**.
+
+The layout segment's header file lists the signals of the
+multi-segment record, in order, with their ADC gains, baselines and
+other fields. It has no signal files: its signals use
+[format 0](../encodings/signal-files.md#format-0).
+
+When reading a variable-layout record, readers:
+
+- match the signals of each segment to the signals of the layout
+  segment by their [description](./signals.md#description), which
+  therefore SHOULD be unique within each segment,
+- convert the samples of each signal to the ADC gain and baseline
+  given in the layout segment, rounding to the nearest integer, and
+- return
+  [invalid samples](../encodings/signal-files.md#invalid-samples) for
+  any signal of the layout segment that a segment does not have.
+
+Segments other than the layout segment MUST have a length of at least
+
+1.
+
+### Null Segments
+
+A variable-layout record can contain **null segments**: segments with
+a length but no record. A null segment has no header or signal files.
+When read, every sample of a null segment is invalid.

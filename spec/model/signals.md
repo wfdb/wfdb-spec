@@ -2,171 +2,166 @@
 
 > This section is normative.
 
-A signal (also called a channel) is a sequence of samples recorded
-from one source, such as one ECG lead. The signals of a single-segment
-record are numbered from 0, in the order in which they are given in
-the header file.
+A **signal** is a sequence of integer samples from one source, such as
+one ECG lead. The signals of a single-segment record are numbered from
+0, in the order in which the header file lists them.
 
-Samples are stored in signal files (see
-[Signal Files](../encodings/signal-files.md)). Several signals can
-share the same signal file.
+Samples are stored in [signal files](../encodings/signal-files.md).
+Several signals can share one signal file. Signals that share a file
+MUST be consecutive in the signal order, and MUST have the same
+[format](#format), [byte offset](#byte-offset) and
+[block size](#block-size).
 
 ## Signal Fields
 
-Each signal has the following fields. A field that is not given takes
-the value shown in the second column.
+| Field                                   | When not given        |
+| --------------------------------------- | --------------------- |
+| [File name](#file-name)                 | (required)            |
+| [Format](#format)                       | (required)            |
+| [Samples per frame](#samples-per-frame) | 1                     |
+| [Skew](#skew)                           | 0                     |
+| [Byte offset](#byte-offset)             | 0                     |
+| [ADC gain](#adc-gain)                   | Uncalibrated          |
+| [Baseline](#baseline)                   | Equal to the ADC zero |
+| [Units](#units)                         | `mV` (millivolts)     |
+| [ADC resolution](#adc-resolution)       | Depends on the format |
+| [ADC zero](#adc-zero)                   | 0                     |
+| [Initial value](#initial-value)         | Equal to the ADC zero |
+| [Checksum](#checksum)                   | Unknown               |
+| [Block size](#block-size)               | 0                     |
+| [Description](#description)             | Unknown               |
 
-| Field             | Not given                         |
-| ----------------- | --------------------------------- |
-| File name         | (required)                        |
-| Format            | (required)                        |
-| Samples per frame | 1                                 |
-| Skew              | 0                                 |
-| Byte offset       | 0                                 |
-| ADC gain          | Uncalibrated (interpreted as 200) |
-| Baseline          | Equal to the ADC zero             |
-| Units             | Millivolts                        |
-| ADC resolution    | 12 bits or 10 bits (see below)    |
-| ADC zero          | 0                                 |
-| Initial value     | Equal to the ADC zero             |
-| Checksum          | Undefined                         |
-| Block size        | 0                                 |
-| Description       | Undefined                         |
-
-The header syntax allows some fields to be given only when certain
-other fields are given. Those rules are part of the syntax, and are
-listed in [Header Files](../encodings/header-files.md#signal-lines).
+The header syntax allows some fields to be given only when others are
+given. These rules are part of the syntax (see
+[Header Files](../encodings/header-files.md#signal-lines)).
 
 ### File Name
 
-The name of the file in which samples of the signal are stored.
-Several signals can share the same file. Signals contained in a given
-file must be consecutive.
+The name of the [signal file](../encodings/signal-files.md) that holds
+the samples of the signal, in the same directory as the header file.
+It SHOULD contain only ASCII letters, digits, underscores (`_`),
+hyphens (`-`) and periods (`.`), and MUST NOT contain a directory
+separator (`/` or `\`).
+
+Signals in [format 0](../encodings/signal-files.md#format-0) have no
+signal file. Their file name is not used.
 
 ### Format
 
-An integer that specifies the storage format of the signal. All
-signals in a given file are stored in the same format. See
-[Signal Files](../encodings/signal-files.md#signal-file-formats) for
-the set of WFDB formats.
-
-The samples per frame, skew and byte offset fields further describe
-the encoding of samples within the signal file.
+The [signal file format](../encodings/signal-files.md#formats), given
+by its number, such as `16` or `212`.
 
 ### Samples per Frame
 
-Normally, all signals in a given record are sampled at the (base)
-sampling frequency as specified for the record. In this case, the
-number of samples per frame is 1 for all signals. If the signal was
-sampled at some integer multiple, n, of the base sampling frequency,
-however, each frame (set of samples) contains n samples of the signal,
-and the number of samples per frame is n. Non-integer multiples of the
-base sampling frequency are not supported. A common use for this field
-is to enable associating signals with different sampling frequencies,
-with the same record.
+The number of samples of the signal in each frame. It MUST be at
+least 1.
 
-For example, to associate two signals with individual sampling
-frequencies of 50 Hz and 100 Hz, set the sampling frequency of the
-record to 50, and set the samples per frame of the second signal to 2.
-Where two signals have an inconvenient lowest common multiple, such as
-a signal with a sampling frequency of 100 Hz, and another with 101 Hz,
-WFDB records currently do not offer a good way to associate them in
-the same record.
+The sampling frequency of the signal is its samples per frame
+multiplied by the
+[sampling frequency](./records.md#sampling-frequency) of the record.
+This lets signals sampled at different frequencies share a record,
+when each frequency is an integer multiple of the record's sampling
+frequency. For example, a record with a sampling frequency of 125 can
+hold a 125 Hz signal (1 sample per frame) and a 500 Hz signal (4
+samples per frame).
 
 ### Skew
 
-Ideally, within a given record, samples of different signals with the
-same sample number are simultaneous (within one sampling interval). If
-this is not the case (as, for example, when a multitrack analog tape
-recording is digitized and the azimuth of the playback head does not
-match that of the recording head), the skew between signals can
-sometimes be determined (for example, by locating recorded waveform
-features with known time relationships, such as calibration signals).
-If this has been done, the skew field gives the (positive) number of
-samples of the signal that are considered to precede sample 0. These
-samples, if any, are included in the checksum.
+The number of samples of the signal, at its own sampling frequency,
+that precede frame 0 in the signal file. It MUST NOT be negative.
+
+Skew corrects for samples of different signals that should be
+simultaneous but were not recorded at the same time, as when tracks of
+an analog tape were read by a misaligned head. Readers start the
+signal after the skewed samples, so that it lines up with the other
+signals. Readers that align signals only to the nearest frame MAY
+round the skew to a whole number of frames.
 
 ### Byte Offset
 
-Normally, signal files include only sample data. If a signal file
-includes a preamble, however, this field specifies the offset in
-bytes, from the beginning of the signal file, to sample 0 (i.e., the
-length of the preamble). Data within the preamble is not included in
-the signal checksum. The byte offset must be the same for all signals
-within a given file (use the skew field to correct for intersignal
-skew). This feature is provided only to simplify the task of reading
-non-WFDB signal files.
+The number of bytes at the start of the signal file that come before
+the first sample, such as a preamble written by other software. It
+MUST NOT be negative. Readers ignore these bytes.
 
 ### ADC Gain
 
-The number of ADC units per physical unit: a floating-point number
-that specifies the difference in sample values that would be observed
-if a step of one physical unit occurred in the original analog signal.
-For ECGs, the gain is usually roughly equal to the R-wave amplitude in
-a lead that is roughly parallel to the mean cardiac electrical axis.
+The number of ADC units per physical unit: the change in sample value
+that a change of one physical unit in the original analog signal would
+produce. It MUST NOT be zero.
 
-If the gain is not given, the signal amplitude is uncalibrated, and
-the gain is interpreted to be 200.
+A signal with no ADC gain is **uncalibrated**. Readers that need to
+convert an uncalibrated signal to physical units SHOULD use a gain
+of 200.
 
 ### Baseline
 
-An integer that specifies the sample value (in ADC units)
-corresponding to 0 physical units. Note that the baseline need not be
-a value within the ADC range; for example, if the ADC input range
-corresponds to 200-300 degrees Kelvin, the baseline is the (extended
-precision) value that would map to 0 degrees Kelvin.
+The sample value, in ADC units, that corresponds to zero physical
+units. It is an integer, and need not be within the range of the ADC.
+
+A sample value _v_ is converted to physical units as (_v_ − baseline)
+/ ADC gain.
 
 ### Units
 
-A character string, without embedded whitespace or ASCII control
-characters, that specifies the type of physical unit.
+The physical units of the signal, such as `mV`, `mmHg` or `degC`. It
+MUST NOT be empty, and MUST NOT contain whitespace or control
+characters.
 
 ### ADC Resolution
 
-The resolution, in bits, of the analog-to-digital converter used to
-digitize the signal. Typical ADCs have resolutions between 8 and 16
-bits.
+The resolution, in bits, of the analog-to-digital converter that
+digitized the signal. It MUST be at least 1.
 
-If it is not given, it is interpreted to be 12 bits for
-amplitude-format signals, or 10 bits for difference-format signals,
-unless a lower value is specified by the format.
+When it is not given, readers SHOULD use:
+
+| Format   | ADC resolution |
+| -------- | -------------- |
+| 80       | 8              |
+| 160      | 16             |
+| 212      | 12             |
+| 310, 311 | 10             |
+| Others   | 12             |
 
 ### ADC Zero
 
-An integer that represents the amplitude (sample value) that would be
-observed if the analog signal present at the ADC inputs had a level
-that fell exactly in the middle of the input range of the ADC. For a
-bipolar ADC, this value is usually zero, but a unipolar (offset
-binary) ADC usually produces a non-zero value in the middle of its
-range. Together with the ADC resolution, the ADC zero can be used to
-determine the range of possible sample values.
+The sample value that the ADC would produce for an input exactly in
+the middle of its range. It is an integer. For a bipolar ADC, it is
+usually 0.
+
+With an ADC resolution of _r_ bits, the ADC could produce sample
+values from ADC zero − 2<sup>_r_ − 1</sup> to ADC zero + 2<sup>_r_ −
+1</sup> − 1.
 
 ### Initial Value
 
-The value of the first sample in the signal. It is used only if the
-signal is stored in a difference format.
+The value of the first sample of the signal. It is an integer, and is
+used only by [format 8](../encodings/signal-files.md#format-8), which
+stores differences between samples.
 
 ### Checksum
 
-A 16-bit signed checksum of all samples in the signal. (Thus the
-checksum is independent of the storage format.) If the entire record
-is read without skipping samples, and the record's number of samples
-per signal is correct, the checksum is compared against a computed
-checksum to verify that the signal file has not been corrupted.
+A check on the samples of the signal: the sum of all samples of the
+signal, including any samples before frame 0 given by the
+[skew](#skew), taken modulo 2<sup>16</sup>, as a signed 16-bit integer
+(−32768 to 32767). Samples are summed as integers, as stored in the
+signal file (for format 8, as reconstructed from the differences).
+[Invalid samples](../encodings/signal-files.md#invalid-samples) are
+summed as the value that represents them in the signal file.
+
+When the checksum is given, the
+[number of frames](./records.md#number-of-frames) is known, and the
+whole signal is read, readers SHOULD compare the checksum with the
+samples read, and SHOULD report a mismatch.
 
 ### Block Size
 
-An integer, usually zero. If the signal is stored in a file that must
-be read in blocks of a specific size, however, this field specifies
-the block size in bytes. (On UNIX systems, this is the case only for
-character special files, corresponding to certain tape and raw disk
-files. If necessary, the block size may be given as a negative number
-to indicate that the associated file lacks I/O driver support for
-fseek(3) operations.) All signals belonging to the same file have the
-same block size.
+For signal files that must be read in blocks of a fixed size, such as
+some tape devices, the block size in bytes. Otherwise it is 0, and
+writers SHOULD use 0.
 
 ### Description
 
-Also known as the signal name, for example `MLII`. Any text, excluding
-ASCII control characters, which describes the signal. Unlike the other
-fields, the description may include embedded spaces.
+A description of the signal, such as `MLII` or `ABP`. It is also
+called the signal name. It MUST NOT contain control characters.
+Whitespace at the start or end is not part of the description, and an
+empty description is the same as no description.
