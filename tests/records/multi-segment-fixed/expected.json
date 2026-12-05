@@ -1,0 +1,68 @@
+{
+  "description": "A fixed-layout record with three segments, in two formats. The first segment appears twice.",
+  "spec": [
+    "spec/model/multi-segment-records.md#fixed-layout",
+    "spec/encodings/header-files.md#segment-lines"
+  ],
+  "record": "fixed",
+  "header": {
+    "record_name": "fixed",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 8,
+    "base_time": null,
+    "base_date": null
+  },
+  "segments": [
+    {
+      "record_name": "fixed_0",
+      "length": 3
+    },
+    {
+      "record_name": "fixed_1",
+      "length": 2
+    },
+    {
+      "record_name": "fixed_0",
+      "length": 3
+    }
+  ],
+  "signals": [
+    {
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "description": "I"
+    },
+    {
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "description": "II"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      1,
+      2,
+      3
+    ],
+    [
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -1,
+      -2,
+      -3
+    ]
+  ]
+}

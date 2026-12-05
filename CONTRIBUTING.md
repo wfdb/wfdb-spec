@@ -29,6 +29,13 @@ docker run --rm -v "$PWD":/input:ro -w /input lycheeverse/lychee:0.24.2 \
   --offline --include-fragments '**/*.md'
 ```
 
+The [test records](./tests/README.md) are written by a script. After
+changing it, write them again with:
+
+```sh
+python3 tests/generate.py
+```
+
 Links to other sites are checked once a week instead, since other
 sites can be unavailable for short periods. To check them yourself,
 leave out `--offline`.

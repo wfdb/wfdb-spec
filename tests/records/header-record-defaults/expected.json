@@ -1,0 +1,18 @@
+{
+  "description": "A record line with only a record name and number of signals: every other record field takes its default value.",
+  "spec": [
+    "spec/model/records.md#record-fields"
+  ],
+  "record": "defaults",
+  "header": {
+    "record_name": "defaults",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": null,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [],
+  "comments": []
+}

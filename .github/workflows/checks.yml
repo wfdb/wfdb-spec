@@ -27,6 +27,16 @@ jobs:
           node-version: 22
       - run: npx --yes prettier@3.3.3 --check .
 
+  test-records:
+    name: Test records
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python3 tests/generate.py --check
+
   links:
     name: Links within the repository
     runs-on: ubuntu-latest

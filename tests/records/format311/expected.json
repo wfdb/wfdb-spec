@@ -1,0 +1,71 @@
+{
+  "description": "Format 311 (10-bit, three samples packed in one 32-bit word): two signals in one file, with the largest and smallest valid values, and invalid samples.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-311",
+    "spec/encodings/signal-files.md#invalid-samples",
+    "spec/encodings/signal-files.md#layout"
+  ],
+  "record": "format311",
+  "header": {
+    "record_name": "format311",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 6,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "format311.dat",
+      "format": 311,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 10,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": -512,
+      "block_size": 0,
+      "description": "signal 0"
+    },
+    {
+      "file_name": "format311.dat",
+      "format": 311,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 10,
+      "adc_zero": 0,
+      "initial_value": 510,
+      "checksum": -505,
+      "block_size": 0,
+      "description": "signal 1"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      1,
+      -1,
+      511,
+      -511,
+      null
+    ],
+    [
+      510,
+      null,
+      -510,
+      100,
+      -100,
+      7
+    ]
+  ]
+}

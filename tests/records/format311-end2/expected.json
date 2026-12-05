@@ -1,0 +1,47 @@
+{
+  "description": "Format 311 with 2 samples after the last complete group of three. The number of frames tells readers where the samples end.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-311"
+  ],
+  "record": "format311end2",
+  "header": {
+    "record_name": "format311end2",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 8,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "format311end2.dat",
+      "format": 311,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 10,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": -148,
+      "block_size": 0,
+      "description": "signal 0"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      -37,
+      74,
+      -111,
+      148,
+      -185,
+      222,
+      -259
+    ]
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "description": "A record line that gives every record field, with a fractional sampling frequency and fractional seconds.",
+  "spec": [
+    "spec/encodings/header-files.md#record-line",
+    "spec/encodings/header-files.md#times-and-dates"
+  ],
+  "record": "fields",
+  "header": {
+    "record_name": "fields",
+    "sampling_frequency": 128.5,
+    "counter_frequency": 64.0,
+    "base_counter_value": -10.5,
+    "number_of_frames": 2000,
+    "base_time": "13:05:07.250",
+    "base_date": "1989-04-09"
+  },
+  "signals": [],
+  "comments": []
+}
