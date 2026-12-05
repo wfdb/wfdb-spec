@@ -14,5 +14,7 @@ Changes to the WFDB specification are listed here. Versions follow
 - Added the annotation data model, the annotation file format, signal
   formats 0, 508, 516 and 524, invalid samples, the `#wfdb` version
   line, and conformance requirements for readers and writers.
+- Added test records, with the values a reader should produce from
+  each.
 - Added an appendix listing where the specification differs from the
   WFDB Application Guide.

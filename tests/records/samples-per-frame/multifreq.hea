@@ -1,0 +1,4 @@
+multifreq 3 125 3
+multifreq.dat 16 200(0)/mV 12 0 10 60 0 slow
+multifreq.dat 16x4 200(0)/mV 12 0 1 78 0 fast
+multifreq.dat 16 200(0)/mV 12 0 -10 -60 0 other

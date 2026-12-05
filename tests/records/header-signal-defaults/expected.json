@@ -1,0 +1,43 @@
+{
+  "description": "A signal line with only a file name and format: every other signal field takes its default value.",
+  "spec": [
+    "spec/model/signals.md#signal-fields"
+  ],
+  "record": "sigdefaults",
+  "header": {
+    "record_name": "sigdefaults",
+    "sampling_frequency": 100.0,
+    "counter_frequency": 100.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 4,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "sigdefaults.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": null,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": null,
+      "block_size": 0,
+      "description": null
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      10,
+      -20,
+      30,
+      -40
+    ]
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "description": "A signal with 4 samples per frame between two signals with 1, in one file.",
+  "spec": [
+    "spec/model/signals.md#samples-per-frame",
+    "spec/encodings/signal-files.md#layout"
+  ],
+  "record": "multifreq",
+  "header": {
+    "record_name": "multifreq",
+    "sampling_frequency": 125.0,
+    "counter_frequency": 125.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 3,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "multifreq.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 10,
+      "checksum": 60,
+      "block_size": 0,
+      "description": "slow"
+    },
+    {
+      "file_name": "multifreq.dat",
+      "format": 16,
+      "samples_per_frame": 4,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 1,
+      "checksum": 78,
+      "block_size": 0,
+      "description": "fast"
+    },
+    {
+      "file_name": "multifreq.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": -10,
+      "checksum": -60,
+      "block_size": 0,
+      "description": "other"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      10,
+      20,
+      30
+    ],
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    [
+      -10,
+      -20,
+      -30
+    ]
+  ]
+}

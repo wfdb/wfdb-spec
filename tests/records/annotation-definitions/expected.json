@@ -1,0 +1,47 @@
+{
+  "description": "An annotation file that gives a time resolution of 1000 ticks per second for a record sampled at 250 frames per second, and defines two types, one without a description. The expected times are in ticks.",
+  "spec": [
+    "spec/encodings/annotation-files.md#definitions"
+  ],
+  "record": "defs",
+  "annotator": "atr",
+  "time_resolution": 1000.0,
+  "custom_types": [
+    {
+      "type": 42,
+      "mnemonic": "X",
+      "description": "Arousal"
+    },
+    {
+      "type": 43,
+      "mnemonic": "Y",
+      "description": null
+    }
+  ],
+  "annotations": [
+    {
+      "time": 1,
+      "type": 42,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 1500,
+      "type": 43,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 1503,
+      "type": 1,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    }
+  ]
+}

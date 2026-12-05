@@ -1,0 +1,1072 @@
+#!/usr/bin/env python3
+"""Generate the WFDB test records and their expected values.
+
+Each test case is a directory in `records/`, holding the files of one
+or more WFDB records and an `expected.json` file that gives the values
+a reader should produce. See `README.md` for the format of
+`expected.json`.
+
+The files are encoded here directly from the specification, using only
+the Python standard library, so that the test records do not depend on
+any WFDB implementation.
+
+Usage:
+
+    python3 tests/generate.py          # write the test records
+    python3 tests/generate.py --check  # check that they are up to date
+"""
+
+import argparse
+import filecmp
+import json
+import shutil
+import struct
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RECORDS = HERE / "records"
+
+# The value that represents an invalid sample in each format.
+INVALID = {
+    16: -(2**15),
+    24: -(2**23),
+    32: -(2**31),
+    61: -(2**15),
+    80: -(2**7),
+    160: -(2**15),
+    212: -(2**11),
+    310: -(2**9),
+    311: -(2**9),
+}
+
+# The default ADC resolution of each format.
+DEFAULT_RES = {80: 8, 160: 16, 212: 12, 310: 10, 311: 10}
+
+CASES = []
+
+
+def case(func):
+    """Register a function that returns a test case."""
+    CASES.append(func)
+    return func
+
+
+# --- Encoding helpers ---------------------------------------------------
+
+
+def to_int16(value):
+    """Return a sum modulo 2**16 as a signed 16-bit integer."""
+    value %= 2**16
+    return value - 2**16 if value >= 2**15 else value
+
+
+def stored(fmt, samples):
+    """Replace invalid samples (None) with the value that stores them."""
+    return [INVALID[fmt] if v is None else v for v in samples]
+
+
+def interleave(signals, spf, nframes):
+    """Return the sample stream of a file holding the given signals.
+
+    `signals` holds the stored samples of each signal, and `spf` the
+    samples per frame of each signal.
+    """
+    stream = []
+    for frame in range(nframes):
+        for samples, n in zip(signals, spf, strict=True):
+            stream.extend(samples[frame * n : (frame + 1) * n])
+    return stream
+
+
+def encode(fmt, stream, pad311=True):
+    """Encode a sample stream in one of the amplitude formats."""
+    if fmt == 16:
+        return struct.pack(f"<{len(stream)}h", *stream)
+    if fmt == 61:
+        return struct.pack(f">{len(stream)}h", *stream)
+    if fmt == 32:
+        return struct.pack(f"<{len(stream)}i", *stream)
+    if fmt == 24:
+        return b"".join((v & 0xFFFFFF).to_bytes(3, "little") for v in stream)
+    if fmt == 80:
+        return bytes(v + 128 for v in stream)
+    if fmt == 160:
+        return struct.pack(f"<{len(stream)}H", *(v + 32768 for v in stream))
+    if fmt == 212:
+        out = bytearray()
+        for i in range(0, len(stream), 2):
+            a = stream[i] & 0xFFF
+            if i + 1 < len(stream):
+                b = stream[i + 1] & 0xFFF
+                out += bytes([a & 0xFF, (a >> 8) | ((b >> 8) << 4), b & 0xFF])
+            else:
+                out += bytes([a & 0xFF, a >> 8])
+        return bytes(out)
+    if fmt == 310:
+        out = bytearray()
+        for i in range(0, len(stream), 3):
+            group = [v & 0x3FF for v in stream[i : i + 3]]
+            if len(group) == 3:
+                a, b, c = group
+                w0 = (a << 1) | ((c & 0x1F) << 11)
+                w1 = (b << 1) | ((c >> 5) << 11)
+                out += struct.pack("<HH", w0, w1)
+            elif len(group) == 2:
+                out += struct.pack("<HH", group[0] << 1, group[1] << 1)
+            else:
+                out += struct.pack("<H", group[0] << 1)
+        return bytes(out)
+    if fmt == 311:
+        out = bytearray()
+        for i in range(0, len(stream), 3):
+            group = [v & 0x3FF for v in stream[i : i + 3]]
+            word = 0
+            for j, v in enumerate(group):
+                word |= v << (10 * j)
+            data = word.to_bytes(4, "little")
+            if len(group) == 1:
+                data = data[:2]
+            elif len(group) == 2 and not pad311:
+                data = data[:3]
+            out += data
+        return bytes(out)
+    raise ValueError(f"unsupported format {fmt}")
+
+
+def encode_fmt8(signals, initial, nframes):
+    """Encode signals with one sample per frame in format 8."""
+    previous = list(initial)
+    out = bytearray()
+    for frame in range(nframes):
+        for s, samples in enumerate(signals):
+            diff = samples[frame] - previous[s]
+            if not -128 <= diff <= 127:
+                raise ValueError("difference out of range for format 8")
+            out.append(diff & 0xFF)
+            previous[s] = samples[frame]
+    return bytes(out)
+
+
+def checksum(samples):
+    return to_int16(sum(samples))
+
+
+# --- Header helpers -----------------------------------------------------
+
+
+def signal(
+    file,
+    fmt,
+    samples=None,
+    *,
+    spf=1,
+    skew=0,
+    offset=0,
+    gain=200.0,
+    baseline=0,
+    units="mV",
+    res=None,
+    zero=0,
+    init=None,
+    cksum=None,
+    block=0,
+    desc=None,
+):
+    """Return a signal line and the expected fields of the signal.
+
+    Every field is written in the signal line, so this does not test
+    the values of fields that are not given.
+    """
+    if res is None:
+        res = DEFAULT_RES.get(fmt, 12)
+    if init is None:
+        init = samples[0] if samples and samples[0] is not None else 0
+    if cksum is None:
+        cksum = checksum(stored(fmt, samples)) if fmt else 0
+    spec = str(fmt)
+    if spf != 1:
+        spec += f"x{spf}"
+    if skew:
+        spec += f":{skew}"
+    if offset:
+        spec += f"+{offset}"
+    line = (
+        f"{file} {spec} {gain:g}({baseline})/{units} {res} {zero} {init} "
+        f"{cksum} {block}"
+    )
+    if desc:
+        line += f" {desc}"
+    fields = {
+        "file_name": file,
+        "format": fmt,
+        "samples_per_frame": spf,
+        "skew": skew,
+        "byte_offset": offset,
+        "adc_gain": gain,
+        "baseline": baseline,
+        "units": units,
+        "adc_resolution": res,
+        "adc_zero": zero,
+        "initial_value": init,
+        "checksum": cksum,
+        "block_size": block,
+        "description": desc,
+    }
+    return line, fields
+
+
+def record_fields(
+    name,
+    freq=250.0,
+    counter_freq=None,
+    base_counter=0.0,
+    frames=None,
+    time=None,
+    date=None,
+):
+    return {
+        "record_name": name,
+        "sampling_frequency": freq,
+        "counter_frequency": freq if counter_freq is None else counter_freq,
+        "base_counter_value": base_counter,
+        "number_of_frames": frames,
+        "base_time": time,
+        "base_date": date,
+    }
+
+
+def header(lines):
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
+# --- Header file cases --------------------------------------------------
+
+
+@case
+def header_record_defaults():
+    return {
+        "description": "A record line with only a record name and number "
+        "of signals: every other record field takes its default value.",
+        "spec": ["spec/model/records.md#record-fields"],
+        "files": {"defaults.hea": header(["defaults 0"])},
+        "expected": {
+            "record": "defaults",
+            "header": record_fields("defaults"),
+            "signals": [],
+            "comments": [],
+        },
+    }
+
+
+@case
+def header_record_fields():
+    return {
+        "description": "A record line that gives every record field, with "
+        "a fractional sampling frequency and fractional seconds.",
+        "spec": [
+            "spec/encodings/header-files.md#record-line",
+            "spec/encodings/header-files.md#times-and-dates",
+        ],
+        "files": {
+            "fields.hea": header(["fields 0 128.5/64(-10.5) 2000 13:05:07.25 9/4/1989"])
+        },
+        "expected": {
+            "record": "fields",
+            "header": record_fields(
+                "fields",
+                freq=128.5,
+                counter_freq=64.0,
+                base_counter=-10.5,
+                frames=2000,
+                time="13:05:07.250",
+                date="1989-04-09",
+            ),
+            "signals": [],
+            "comments": [],
+        },
+    }
+
+
+@case
+def header_zero_date():
+    return {
+        "description": "A base date of 0/0/0, which older writers used to "
+        "mean that the date was not recorded.",
+        "spec": ["spec/encodings/header-files.md#times-and-dates"],
+        "files": {"zerodate.hea": header(["zerodate 0 360 650000 0:0:0 0/0/0"])},
+        "expected": {
+            "record": "zerodate",
+            "header": record_fields(
+                "zerodate", freq=360.0, frames=650000, time="00:00:00.000"
+            ),
+            "signals": [],
+            "comments": [],
+        },
+    }
+
+
+@case
+def header_syntax():
+    text = (
+        "#wfdb 10.7.0\r\n"
+        "\r\n"
+        "  # a comment before the record line\r\n"
+        "syntax\t2  100   3\r\n"
+        "# a comment between signal lines\r\n"
+        "syntax.dat\t16 200(0)/mV 12 0 1 6 0 first signal\r\n"
+        "   \r\n"
+        "syntax.dat 16 100(-5)/mmHg 16 0 -1 -6 0 second  signal \r\n"
+        "#info string 1\r\n"
+        "  # not an info string\r\n"
+        "#info string 2\r\n"
+    ).encode("ascii")
+    first = [1, 2, 3]
+    second = [-1, -2, -3]
+    return {
+        "description": "Line endings with carriage returns, tabs, repeated "
+        "whitespace, empty lines, a version line, comment lines in several "
+        "places, and info strings. The second description has spaces "
+        "inside it and a trailing space, which is not part of it.",
+        "spec": [
+            "spec/encodings/header-files.md#text",
+            "spec/encodings/header-files.md#structure",
+            "spec/encodings/header-files.md#version-line",
+            "spec/encodings/header-files.md#comment-lines",
+        ],
+        "files": {
+            "syntax.hea": text,
+            "syntax.dat": encode(16, interleave([first, second], [1, 1], 3)),
+        },
+        "expected": {
+            "record": "syntax",
+            "header": record_fields("syntax", freq=100.0, frames=3),
+            "signals": [
+                signal("syntax.dat", 16, first, desc="first signal")[1],
+                {
+                    **signal(
+                        "syntax.dat",
+                        16,
+                        second,
+                        gain=100.0,
+                        baseline=-5,
+                        units="mmHg",
+                        res=16,
+                    )[1],
+                    "description": "second  signal",
+                },
+            ],
+            "comments": ["info string 1", "info string 2"],
+            "samples": [first, second],
+        },
+    }
+
+
+@case
+def header_signal_defaults():
+    samples = [10, -20, 30, -40]
+    return {
+        "description": "A signal line with only a file name and format: "
+        "every other signal field takes its default value.",
+        "spec": ["spec/model/signals.md#signal-fields"],
+        "files": {
+            "sigdefaults.hea": header(["sigdefaults 1 100 4", "sigdefaults.dat 16"]),
+            "sigdefaults.dat": encode(16, samples),
+        },
+        "expected": {
+            "record": "sigdefaults",
+            "header": record_fields("sigdefaults", freq=100.0, frames=4),
+            "signals": [
+                {
+                    "file_name": "sigdefaults.dat",
+                    "format": 16,
+                    "samples_per_frame": 1,
+                    "skew": 0,
+                    "byte_offset": 0,
+                    "adc_gain": None,
+                    "baseline": 0,
+                    "units": "mV",
+                    "adc_resolution": 12,
+                    "adc_zero": 0,
+                    "initial_value": 0,
+                    "checksum": None,
+                    "block_size": 0,
+                    "description": None,
+                }
+            ],
+            "comments": [],
+            "samples": [samples],
+        },
+    }
+
+
+@case
+def header_partial_signal_fields():
+    lines = [
+        "partial 4 100",
+        "~ 0 0(100)/mmHg",
+        "~ 0 50 0 20",
+        "~ 0 50/uV",
+        "~ 0 50(-3) 8",
+    ]
+
+    def fields(**changes):
+        base = {
+            "file_name": "~",
+            "format": 0,
+            "samples_per_frame": 1,
+            "skew": 0,
+            "byte_offset": 0,
+            "adc_gain": 50.0,
+            "baseline": 0,
+            "units": "mV",
+            "adc_resolution": 12,
+            "adc_zero": 0,
+            "initial_value": 0,
+            "checksum": None,
+            "block_size": 0,
+            "description": None,
+        }
+        base.update(changes)
+        return base
+
+    return {
+        "description": "Signal lines that give some optional fields and "
+        "not others: an uncalibrated signal with a baseline and units, "
+        "an ADC zero without a baseline (so the baseline and initial value "
+        "equal the ADC zero), units without a baseline, and a baseline "
+        "without units.",
+        "spec": [
+            "spec/model/signals.md#signal-fields",
+            "spec/encodings/header-files.md#signal-lines",
+        ],
+        "files": {"partial.hea": header(lines)},
+        "expected": {
+            "record": "partial",
+            "header": record_fields("partial", freq=100.0),
+            "signals": [
+                fields(adc_gain=None, baseline=100, units="mmHg"),
+                fields(adc_zero=20, baseline=20, initial_value=20),
+                fields(units="uV"),
+                fields(baseline=-3, adc_resolution=8),
+            ],
+            "comments": [],
+        },
+    }
+
+
+@case
+def header_adc_resolution_defaults():
+    formats = [8, 16, 24, 32, 61, 80, 160, 212, 310, 311]
+    lines = [f"resdefaults {len(formats)} 100"]
+    lines += [f"resdefaults_{fmt}.dat {fmt} 100" for fmt in formats]
+    return {
+        "description": "Signals in each format with no ADC resolution "
+        "given. This case has no signal files: it tests only the header.",
+        "spec": ["spec/model/signals.md#adc-resolution"],
+        "files": {"resdefaults.hea": header(lines)},
+        "expected": {
+            "record": "resdefaults",
+            "header": record_fields("resdefaults", freq=100.0),
+            "signals": [
+                {
+                    "file_name": f"resdefaults_{fmt}.dat",
+                    "format": fmt,
+                    "samples_per_frame": 1,
+                    "skew": 0,
+                    "byte_offset": 0,
+                    "adc_gain": 100.0,
+                    "baseline": 0,
+                    "units": "mV",
+                    "adc_resolution": DEFAULT_RES.get(fmt, 12),
+                    "adc_zero": 0,
+                    "initial_value": 0,
+                    "checksum": None,
+                    "block_size": 0,
+                    "description": None,
+                }
+                for fmt in formats
+            ],
+            "comments": [],
+        },
+    }
+
+
+# --- Signal file cases --------------------------------------------------
+
+
+def amplitude_case(fmt, signals, *, name=None, description, spec, pad311=True):
+    """Return a case with signals in one file, one sample per frame."""
+    name = name or f"format{fmt}"
+    nframes = len(signals[0])
+    stream = interleave([stored(fmt, s) for s in signals], [1] * len(signals), nframes)
+    lines = [f"{name} {len(signals)} 250 {nframes}"]
+    expected_signals = []
+    for i, samples in enumerate(signals):
+        line, fields = signal(f"{name}.dat", fmt, samples, desc=f"signal {i}")
+        lines.append(line)
+        expected_signals.append(fields)
+    return {
+        "description": description,
+        "spec": spec,
+        "files": {
+            f"{name}.hea": header(lines),
+            f"{name}.dat": encode(fmt, stream, pad311=pad311),
+        },
+        "expected": {
+            "record": name,
+            "header": record_fields(name, frames=nframes),
+            "signals": expected_signals,
+            "comments": [],
+            "samples": signals,
+        },
+    }
+
+
+def range_signals(fmt, bits):
+    """Two signals that cover the range of a format, with invalid samples."""
+    low, high = -(2 ** (bits - 1)), 2 ** (bits - 1) - 1
+    return [
+        [0, 1, -1, high, low + 1, None],
+        [high - 1, None, low + 2, 100, -100, 7],
+    ]
+
+
+for _fmt, _bits, _what in [
+    (16, 16, "16-bit two's complement, least significant byte first"),
+    (24, 24, "24-bit two's complement, least significant byte first"),
+    (32, 32, "32-bit two's complement, least significant byte first"),
+    (61, 16, "16-bit two's complement, most significant byte first"),
+    (80, 8, "8-bit offset binary"),
+    (160, 16, "16-bit offset binary, least significant byte first"),
+    (212, 12, "12-bit, two samples packed in 3 bytes"),
+    (310, 10, "10-bit, three samples packed in two 16-bit words"),
+    (311, 10, "10-bit, three samples packed in one 32-bit word"),
+]:
+
+    def _make(fmt=_fmt, bits=_bits, what=_what):
+        return amplitude_case(
+            fmt,
+            range_signals(fmt, bits),
+            description=f"Format {fmt} ({what}): two signals in one file, "
+            "with the largest and smallest valid values, and invalid samples.",
+            spec=[
+                f"spec/encodings/signal-files.md#format-{fmt}",
+                "spec/encodings/signal-files.md#invalid-samples",
+                "spec/encodings/signal-files.md#layout",
+            ],
+        )
+
+    _make.__name__ = f"format{_fmt}"
+    case(_make)
+
+
+@case
+def format212_odd():
+    signals = [[1, 2, 3], [-1, -2, -3], [2047, -2047, None]]
+    return amplitude_case(
+        212,
+        signals,
+        name="format212odd",
+        description="Format 212 with an odd number of samples in the file "
+        "(three signals, three frames), so the last sample is stored in "
+        "2 bytes.",
+        spec=["spec/encodings/signal-files.md#format-212"],
+    )
+
+
+for _fmt in (310, 311):
+    for _count in (7, 8):
+
+        def _make(fmt=_fmt, count=_count):
+            samples = [(-1) ** i * (i * 37 % 500) for i in range(count)]
+            left = count % 3
+            return amplitude_case(
+                fmt,
+                [samples],
+                name=f"format{fmt}end{left}",
+                description=f"Format {fmt} with {left} sample"
+                f"{'s' if left > 1 else ''} after the last complete group of "
+                "three. The number of frames tells readers where the "
+                "samples end.",
+                spec=[f"spec/encodings/signal-files.md#format-{fmt}"],
+            )
+
+        _make.__name__ = f"format{_fmt}_end{_count % 3}"
+        case(_make)
+
+
+@case
+def format311_unpadded():
+    samples = [5, -5, 300, -300, 511, -511, 1, -1]
+    return amplitude_case(
+        311,
+        [samples],
+        name="format311unpadded",
+        description="Format 311 with 2 samples after the last complete "
+        "group, stored in 3 bytes rather than 4.",
+        spec=["spec/encodings/signal-files.md#format-311"],
+        pad311=False,
+    )
+
+
+@case
+def format8():
+    signals = [[100, 110, 50, -77, -77, 50], [-5, -5, -133, -6, 121, 0]]
+    initial = [100, 0]
+    nframes = len(signals[0])
+    lines = [f"format8 2 250 {nframes}"]
+    expected_signals = []
+    for i, samples in enumerate(signals):
+        line, fields = signal(
+            "format8.dat", 8, samples, init=initial[i], desc=f"signal {i}"
+        )
+        lines.append(line)
+        expected_signals.append(fields)
+    return {
+        "description": "Format 8 (8-bit first differences): two signals "
+        "in one file. Signal 0 has an initial value equal to its first "
+        "sample. Signal 1 has an initial value of 0, so its first "
+        "difference is -5.",
+        "spec": ["spec/encodings/signal-files.md#format-8"],
+        "files": {
+            "format8.hea": header(lines),
+            "format8.dat": encode_fmt8(signals, initial, nframes),
+        },
+        "expected": {
+            "record": "format8",
+            "header": record_fields("format8", frames=nframes),
+            "signals": expected_signals,
+            "comments": [],
+            "samples": signals,
+        },
+    }
+
+
+@case
+def format0():
+    lines = ["format0 2 250 4", "~ 0 200 12 0 0 0 0 a", "~ 0 200 12 0 0 0 0 b"]
+    fields = []
+    for desc in "ab":
+        fields.append(
+            {
+                "file_name": "~",
+                "format": 0,
+                "samples_per_frame": 1,
+                "skew": 0,
+                "byte_offset": 0,
+                "adc_gain": 200.0,
+                "baseline": 0,
+                "units": "mV",
+                "adc_resolution": 12,
+                "adc_zero": 0,
+                "initial_value": 0,
+                "checksum": 0,
+                "block_size": 0,
+                "description": desc,
+            }
+        )
+    return {
+        "description": "Two format 0 signals, which have no signal file. "
+        "Every sample is invalid.",
+        "spec": ["spec/encodings/signal-files.md#format-0"],
+        "files": {"format0.hea": header(lines)},
+        "expected": {
+            "record": "format0",
+            "header": record_fields("format0", frames=4),
+            "signals": fields,
+            "comments": [],
+            "samples": [[None] * 4, [None] * 4],
+        },
+    }
+
+
+@case
+def samples_per_frame():
+    slow = [10, 20, 30]
+    fast = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    other = [-10, -20, -30]
+    stream = interleave([slow, fast, other], [1, 4, 1], 3)
+    lines = ["multifreq 3 125 3"]
+    fields = []
+    for samples, spf, desc in [
+        (slow, 1, "slow"),
+        (fast, 4, "fast"),
+        (other, 1, "other"),
+    ]:
+        line, f = signal("multifreq.dat", 16, samples, spf=spf, desc=desc)
+        lines.append(line)
+        fields.append(f)
+    return {
+        "description": "A signal with 4 samples per frame between two "
+        "signals with 1, in one file.",
+        "spec": [
+            "spec/model/signals.md#samples-per-frame",
+            "spec/encodings/signal-files.md#layout",
+        ],
+        "files": {"multifreq.hea": header(lines), "multifreq.dat": encode(16, stream)},
+        "expected": {
+            "record": "multifreq",
+            "header": record_fields("multifreq", freq=125.0, frames=3),
+            "signals": fields,
+            "comments": [],
+            "samples": [slow, fast, other],
+        },
+    }
+
+
+@case
+def skew_and_byte_offset():
+    # Signal 1 has a skew of 2: the file holds two of its samples before
+    # frame 0. They sum to 0, so the checksum is the same whether or not
+    # a reader includes them.
+    before = [7, -7]
+    a = [1, 2, 3, 4]
+    b = [10, 20, 30, 40]
+    file_a = a + [0, 0]
+    file_b = before + b
+    stream = interleave([file_a, file_b], [1, 1], 6)
+    preamble = b"PREAMBLE"
+    lines = ["skew 2 250 4"]
+    fields = []
+    for samples, skew, desc in [(a, 0, "a"), (b, 2, "b")]:
+        line, f = signal(
+            "skew.dat", 16, samples, skew=skew, offset=len(preamble), desc=desc
+        )
+        lines.append(line)
+        fields.append(f)
+    return {
+        "description": "Two signals in one file that starts with an 8-byte "
+        "preamble. Signal b has a skew of 2, so its first two samples in "
+        "the file come before frame 0.",
+        "spec": [
+            "spec/model/signals.md#skew",
+            "spec/model/signals.md#byte-offset",
+        ],
+        "files": {"skew.hea": header(lines), "skew.dat": preamble + encode(16, stream)},
+        "expected": {
+            "record": "skew",
+            "header": record_fields("skew", frames=4),
+            "signals": fields,
+            "comments": [],
+            "samples": [a, b],
+        },
+    }
+
+
+# --- Multi-segment cases ------------------------------------------------
+
+
+def segment_record(name, fmt, signals, descs, gains=None, baselines=None):
+    """Return the files of a single-segment record, and its signal fields."""
+    gains = gains or [200.0] * len(signals)
+    baselines = baselines or [0] * len(signals)
+    nframes = len(signals[0])
+    lines = [f"{name} {len(signals)} 250 {nframes}"]
+    fields = []
+    for samples, desc, gain, baseline in zip(
+        signals, descs, gains, baselines, strict=True
+    ):
+        line, f = signal(
+            f"{name}.dat", fmt, samples, gain=gain, baseline=baseline, desc=desc
+        )
+        lines.append(line)
+        fields.append(f)
+    stream = interleave([stored(fmt, s) for s in signals], [1] * len(signals), nframes)
+    files = {f"{name}.hea": header(lines), f"{name}.dat": encode(fmt, stream)}
+    return files, fields
+
+
+@case
+def multi_segment_fixed():
+    seg0 = [[1, 2, 3], [-1, -2, -3]]
+    seg1 = [[4, 5], [-4, -5]]
+    files0, fields0 = segment_record("fixed_0", 16, seg0, ["I", "II"])
+    files1, _ = segment_record("fixed_1", 212, seg1, ["I", "II"])
+    top = header(["fixed/3 2 250 8", "fixed_0 3", "fixed_1 2", "fixed_0 3"])
+    return {
+        "description": "A fixed-layout record with three segments, in two "
+        "formats. The first segment appears twice.",
+        "spec": [
+            "spec/model/multi-segment-records.md#fixed-layout",
+            "spec/encodings/header-files.md#segment-lines",
+        ],
+        "files": {"fixed.hea": top, **files0, **files1},
+        "expected": {
+            "record": "fixed",
+            "header": record_fields("fixed", frames=8),
+            "segments": [
+                {"record_name": "fixed_0", "length": 3},
+                {"record_name": "fixed_1", "length": 2},
+                {"record_name": "fixed_0", "length": 3},
+            ],
+            "signals": [
+                {
+                    k: v
+                    for k, v in f.items()
+                    if k in ("adc_gain", "baseline", "units", "description")
+                }
+                for f in fields0
+            ],
+            "comments": [],
+            "samples": [[1, 2, 3, 4, 5, 1, 2, 3], [-1, -2, -3, -4, -5, -1, -2, -3]],
+        },
+    }
+
+
+@case
+def multi_segment_variable():
+    layout = header(
+        [
+            "variable_layout 2 250 0",
+            "~ 0 200(0)/mV 12 0 0 0 0 II",
+            "~ 0 10(100)/mmHg 12 0 0 0 0 ABP",
+        ]
+    )
+    # Segment 1 has the signals in the other order, with half the gain
+    # and different baselines. Segment 2 is a null segment. Segment 3
+    # has only II.
+    files1, _ = segment_record(
+        "variable_1",
+        16,
+        [[50, 55, None], [100, 110, 120]],
+        ["ABP", "II"],
+        gains=[5.0, 100.0],
+        baselines=[0, 10],
+    )
+    files3, _ = segment_record("variable_3", 16, [[7, 8]], ["II"])
+    top = header(
+        [
+            "variable/4 2 250 7",
+            "variable_layout 0",
+            "variable_1 3",
+            "~ 2",
+            "variable_3 2",
+        ]
+    )
+    # Converted to the layout segment's gain and baseline:
+    #   II:  (v - 10) * 200 / 100 + 0
+    #   ABP: (v - 0) * 10 / 5 + 100
+    return {
+        "description": "A variable-layout record. Segment 1 has the signals "
+        "in a different order, with different gains and baselines, and "
+        "an invalid sample. Segment 2 is a null segment. Segment 3 has "
+        "only one of the signals.",
+        "spec": [
+            "spec/model/multi-segment-records.md#variable-layout",
+            "spec/model/multi-segment-records.md#null-segments",
+        ],
+        "files": {
+            "variable.hea": top,
+            "variable_layout.hea": layout,
+            **files1,
+            **files3,
+        },
+        "expected": {
+            "record": "variable",
+            "header": record_fields("variable", frames=7),
+            "segments": [
+                {"record_name": "variable_layout", "length": 0},
+                {"record_name": "variable_1", "length": 3},
+                {"record_name": None, "length": 2},
+                {"record_name": "variable_3", "length": 2},
+            ],
+            "signals": [
+                {"adc_gain": 200.0, "baseline": 0, "units": "mV", "description": "II"},
+                {
+                    "adc_gain": 10.0,
+                    "baseline": 100,
+                    "units": "mmHg",
+                    "description": "ABP",
+                },
+            ],
+            "comments": [],
+            "samples": [
+                [180, 200, 220, None, None, 7, 8],
+                [200, 210, None, None, None, None, None],
+            ],
+        },
+    }
+
+
+# --- Annotation cases ---------------------------------------------------
+
+
+def ann_word(a, i):
+    return struct.pack("<H", (a << 10) | (i & 0x3FF))
+
+
+def ann_skip(delta):
+    value = delta & 0xFFFFFFFF
+    return ann_word(59, 0) + struct.pack("<HH", value >> 16, value & 0xFFFF)
+
+
+def ann_aux(text):
+    data = text.encode("ascii")
+    out = ann_word(63, len(data)) + data
+    return out + b"\0" if len(data) % 2 else out
+
+
+def encode_annotations(annotations):
+    """Encode annotations as a writer following the specification would."""
+    out = bytearray()
+    time = chan = num = 0
+    for ann in annotations:
+        delta = ann["time"] - time
+        if ann["type"] == 0:
+            out += ann_skip(delta - 1) + ann_word(0, 1)
+        elif 0 <= delta <= 1023:
+            out += ann_word(ann["type"], delta)
+        else:
+            out += ann_skip(delta) + ann_word(ann["type"], 0)
+        time = ann["time"]
+        if ann["subtype"]:
+            out += ann_word(61, ann["subtype"])
+        if ann["channel"] != chan:
+            out += ann_word(62, ann["channel"])
+            chan = ann["channel"]
+        if ann["number"] != num:
+            out += ann_word(60, ann["number"])
+            num = ann["number"]
+        if ann["aux"]:
+            out += ann_aux(ann["aux"])
+    return bytes(out + ann_word(0, 0))
+
+
+def annotation(time, type_, subtype=0, channel=0, number=0, aux=None):
+    return {
+        "time": time,
+        "type": type_,
+        "subtype": subtype,
+        "channel": channel,
+        "number": number,
+        "aux": aux,
+    }
+
+
+@case
+def annotations():
+    anns = [
+        annotation(10, 1),
+        annotation(400, 5),
+        annotation(400, 28, channel=1, aux="(AFIB"),
+        annotation(5000, 1, channel=1),
+        annotation(5000, 1, channel=2, number=3),
+        annotation(4000, 22, aux="back in time"),
+        annotation(4200, 14, subtype=-1, number=-2),
+        annotation(100000, 1, subtype=5, channel=255, number=127, aux="ab"),
+    ]
+    return {
+        "description": "Annotations with times that need SKIP words "
+        "(forward by more than 1023, and backward), subtypes, channels and "
+        "numbers (including negative values), and auxiliary information "
+        "of odd and even lengths.",
+        "spec": [
+            "spec/encodings/annotation-files.md#annotations",
+            "spec/model/annotations.md#annotation-fields",
+        ],
+        "files": {
+            "annrec.hea": header(["annrec 0 360 100000"]),
+            "annrec.atr": encode_annotations(anns),
+        },
+        "expected": {
+            "record": "annrec",
+            "annotator": "atr",
+            "time_resolution": None,
+            "custom_types": [],
+            "annotations": anns,
+        },
+    }
+
+
+@case
+def annotation_definitions():
+    definitions = [
+        annotation(0, 22, aux="## time resolution: 1000"),
+        annotation(0, 22, aux="## annotation type definitions"),
+        annotation(0, 22, aux="42 X Arousal"),
+        annotation(0, 22, aux="43 Y "),
+        annotation(0, 22, aux="## end of definitions"),
+        annotation(0, 0),
+    ]
+    anns = [
+        annotation(1, 42),
+        annotation(1500, 43),
+        annotation(1503, 1),
+    ]
+    return {
+        "description": "An annotation file that gives a time resolution of "
+        "1000 ticks per second for a record sampled at 250 frames per "
+        "second, and defines two types, one without a description. The "
+        "expected times are in ticks.",
+        "spec": ["spec/encodings/annotation-files.md#definitions"],
+        "files": {
+            "defs.hea": header(["defs 0 250 1000"]),
+            "defs.atr": encode_annotations(definitions + anns),
+        },
+        "expected": {
+            "record": "defs",
+            "annotator": "atr",
+            "time_resolution": 1000.0,
+            "custom_types": [
+                {"type": 42, "mnemonic": "X", "description": "Arousal"},
+                {"type": 43, "mnemonic": "Y", "description": None},
+            ],
+            "annotations": anns,
+        },
+    }
+
+
+# --- Main ---------------------------------------------------------------
+
+
+def write(directory):
+    for func in CASES:
+        name = func.__name__.replace("_", "-")
+        data = func()
+        path = directory / name
+        path.mkdir(parents=True)
+        for filename, content in data["files"].items():
+            (path / filename).write_bytes(content)
+        expected = {
+            "description": data["description"],
+            "spec": data["spec"],
+            **data["expected"],
+        }
+        with open(path / "expected.json", "w") as f:
+            json.dump(expected, f, indent=2)
+            f.write("\n")
+
+
+def same_tree(a, b):
+    cmp = filecmp.dircmp(a, b)
+    if cmp.left_only or cmp.right_only or cmp.funny_files:
+        return False
+    _, mismatch, errors = filecmp.cmpfiles(a, b, cmp.common_files, shallow=False)
+    if mismatch or errors:
+        return False
+    return all(same_tree(a / d, b / d) for d in cmp.common_dirs)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--check", action="store_true", help="check that the records are up to date"
+    )
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "records"
+        write(out)
+        if args.check:
+            if not RECORDS.exists() or not same_tree(out, RECORDS):
+                sys.exit("tests/records is out of date: run tests/generate.py")
+            print(f"{len(CASES)} test cases are up to date")
+            return
+        shutil.rmtree(RECORDS, ignore_errors=True)
+        shutil.copytree(out, RECORDS)
+    print(f"Wrote {len(CASES)} test cases to {RECORDS.relative_to(HERE.parent)}")
+
+
+if __name__ == "__main__":
+    main()

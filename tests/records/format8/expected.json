@@ -1,0 +1,69 @@
+{
+  "description": "Format 8 (8-bit first differences): two signals in one file. Signal 0 has an initial value equal to its first sample. Signal 1 has an initial value of 0, so its first difference is -5.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-8"
+  ],
+  "record": "format8",
+  "header": {
+    "record_name": "format8",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 6,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "format8.dat",
+      "format": 8,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 100,
+      "checksum": 156,
+      "block_size": 0,
+      "description": "signal 0"
+    },
+    {
+      "file_name": "format8.dat",
+      "format": 8,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": -28,
+      "block_size": 0,
+      "description": "signal 1"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      100,
+      110,
+      50,
+      -77,
+      -77,
+      50
+    ],
+    [
+      -5,
+      -5,
+      -133,
+      -6,
+      121,
+      0
+    ]
+  ]
+}

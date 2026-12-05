@@ -1,0 +1,71 @@
+{
+  "description": "Format 16 (16-bit two's complement, least significant byte first): two signals in one file, with the largest and smallest valid values, and invalid samples.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-16",
+    "spec/encodings/signal-files.md#invalid-samples",
+    "spec/encodings/signal-files.md#layout"
+  ],
+  "record": "format16",
+  "header": {
+    "record_name": "format16",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 6,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "format16.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": -32768,
+      "block_size": 0,
+      "description": "signal 0"
+    },
+    {
+      "file_name": "format16.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 32766,
+      "checksum": -32761,
+      "block_size": 0,
+      "description": "signal 1"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      1,
+      -1,
+      32767,
+      -32767,
+      null
+    ],
+    [
+      32766,
+      null,
+      -32766,
+      100,
+      -100,
+      7
+    ]
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "description": "Annotations with times that need SKIP words (forward by more than 1023, and backward), subtypes, channels and numbers (including negative values), and auxiliary information of odd and even lengths.",
+  "spec": [
+    "spec/encodings/annotation-files.md#annotations",
+    "spec/model/annotations.md#annotation-fields"
+  ],
+  "record": "annrec",
+  "annotator": "atr",
+  "time_resolution": null,
+  "custom_types": [],
+  "annotations": [
+    {
+      "time": 10,
+      "type": 1,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 400,
+      "type": 5,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 400,
+      "type": 28,
+      "subtype": 0,
+      "channel": 1,
+      "number": 0,
+      "aux": "(AFIB"
+    },
+    {
+      "time": 5000,
+      "type": 1,
+      "subtype": 0,
+      "channel": 1,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 5000,
+      "type": 1,
+      "subtype": 0,
+      "channel": 2,
+      "number": 3,
+      "aux": null
+    },
+    {
+      "time": 4000,
+      "type": 22,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": "back in time"
+    },
+    {
+      "time": 4200,
+      "type": 14,
+      "subtype": -1,
+      "channel": 0,
+      "number": -2,
+      "aux": null
+    },
+    {
+      "time": 100000,
+      "type": 1,
+      "subtype": 5,
+      "channel": 255,
+      "number": 127,
+      "aux": "ab"
+    }
+  ]
+}

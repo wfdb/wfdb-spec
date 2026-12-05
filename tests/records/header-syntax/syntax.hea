@@ -1,0 +1,11 @@
+#wfdb 10.7.0
+
+  # a comment before the record line
+syntax	2  100   3
+# a comment between signal lines
+syntax.dat	16 200(0)/mV 12 0 1 6 0 first signal
+   
+syntax.dat 16 100(-5)/mmHg 16 0 -1 -6 0 second  signal 
+#info string 1
+  # not an info string
+#info string 2

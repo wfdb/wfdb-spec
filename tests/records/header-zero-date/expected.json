@@ -1,0 +1,18 @@
+{
+  "description": "A base date of 0/0/0, which older writers used to mean that the date was not recorded.",
+  "spec": [
+    "spec/encodings/header-files.md#times-and-dates"
+  ],
+  "record": "zerodate",
+  "header": {
+    "record_name": "zerodate",
+    "sampling_frequency": 360.0,
+    "counter_frequency": 360.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 650000,
+    "base_time": "00:00:00.000",
+    "base_date": null
+  },
+  "signals": [],
+  "comments": []
+}

@@ -1,0 +1,84 @@
+{
+  "description": "Signal lines that give some optional fields and not others: an uncalibrated signal with a baseline and units, an ADC zero without a baseline (so the baseline and initial value equal the ADC zero), units without a baseline, and a baseline without units.",
+  "spec": [
+    "spec/model/signals.md#signal-fields",
+    "spec/encodings/header-files.md#signal-lines"
+  ],
+  "record": "partial",
+  "header": {
+    "record_name": "partial",
+    "sampling_frequency": 100.0,
+    "counter_frequency": 100.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": null,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "~",
+      "format": 0,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": null,
+      "baseline": 100,
+      "units": "mmHg",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": null,
+      "block_size": 0,
+      "description": null
+    },
+    {
+      "file_name": "~",
+      "format": 0,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 50.0,
+      "baseline": 20,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 20,
+      "initial_value": 20,
+      "checksum": null,
+      "block_size": 0,
+      "description": null
+    },
+    {
+      "file_name": "~",
+      "format": 0,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 50.0,
+      "baseline": 0,
+      "units": "uV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": null,
+      "block_size": 0,
+      "description": null
+    },
+    {
+      "file_name": "~",
+      "format": 0,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 50.0,
+      "baseline": -3,
+      "units": "mV",
+      "adc_resolution": 8,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": null,
+      "block_size": 0,
+      "description": null
+    }
+  ],
+  "comments": []
+}

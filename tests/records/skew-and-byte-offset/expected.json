@@ -1,0 +1,66 @@
+{
+  "description": "Two signals in one file that starts with an 8-byte preamble. Signal b has a skew of 2, so its first two samples in the file come before frame 0.",
+  "spec": [
+    "spec/model/signals.md#skew",
+    "spec/model/signals.md#byte-offset"
+  ],
+  "record": "skew",
+  "header": {
+    "record_name": "skew",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 4,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "skew.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 8,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 1,
+      "checksum": 10,
+      "block_size": 0,
+      "description": "a"
+    },
+    {
+      "file_name": "skew.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 2,
+      "byte_offset": 8,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 10,
+      "checksum": 100,
+      "block_size": 0,
+      "description": "b"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      10,
+      20,
+      30,
+      40
+    ]
+  ]
+}
