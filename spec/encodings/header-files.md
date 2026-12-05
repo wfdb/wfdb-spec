@@ -2,204 +2,214 @@
 
 > This section is normative.
 
-A header file describes a [record](../model/records.md): its fields,
-its [signals](../model/signals.md) or
-[segments](../model/multi-segment-records.md), and any comments. In
-some sense, the header file is what defines the record. When
-processing a record, the first step is to read the header file and
-parse the information.
+A header file describes one [record](../model/records.md). It is named
+`<record name>.hea`, and is in the same directory as the record's
+signal files.
 
-A header file is named `<record_name>.hea`, and is composed of UTF-8
-encoded text. This page describes how the header file is written. The
-meaning of each field, and its value when not given, are described in
-the data model.
+## Text
 
-There are two types of header file:
+A header file is text, encoded in UTF-8. Writers SHOULD use only ASCII
+characters, since older readers do not support others.
 
-1. Single-segment records. Their header files contain:
-   - A **record line**.
-   - A **signal line** for each signal.
-   - Zero or more **comment lines**.
-2. Multi-segment records. Their header files contain:
-   - A **record line** (same as above).
-   - A **segment line** for each segment.
+Lines end with a line feed (LF), which MAY be preceded by a carriage
+return (CR). There is no limit on the length of a line, but writers
+SHOULD keep lines to at most 255 bytes, including the line ending,
+since older readers do not support longer lines.
 
-Fields within a line are separated by whitespace, unless stated
-otherwise. Empty lines are ignored.
+Within a line, fields are separated by one or more spaces or tabs,
+except where this section says otherwise.
 
-> **To do:** Describe the `#wfdb` comment, which states the version of
-> the WFDB library needed to read a header (see
-> [#8](https://github.com/wfdb/wfdb-spec/discussions/8) and
-> [#23](https://github.com/wfdb/wfdb-spec/issues/23)).
+## Structure
+
+A header file contains, in this order:
+
+1. Optionally, a [version line](#version-line).
+2. A [record line](#record-line).
+3. For a single-segment record, one [signal line](#signal-lines) for
+   each signal. For a multi-segment record, one
+   [segment line](#segment-lines) for each segment.
+
+[Comment lines](#comment-lines) and empty lines (lines that are empty
+or contain only spaces and tabs) MAY appear anywhere, and are not
+counted as record, signal or segment lines.
+
+The number of signal or segment lines MUST be at least the number of
+signals or segments given in the record line. Readers MUST ignore any
+further lines that are not comment lines.
+
+## Version Line
+
+The first line of a header file MAY be a version line: `#wfdb`,
+followed by a space and a version of the WFDB Software Package, such
+as `#wfdb 10.7.0`. It states that reading the record needs that
+version of the WFDB Software Package or later. Readers MAY use it to
+report that they might not read the record correctly. In all other
+respects, it is a comment line.
 
 ## Record Line
 
-The first non-empty, non-comment line is the record line. Its fields
-are, from left to right:
+The record line has the form:
 
-- **Record name**.
-  - This is the first field in the record line.
-- **Number of segments** [optional].
-  - If present, the record is a multi-segment record containing the
-    specified number of segments, and the header file contains segment
-    lines rather than signal lines. A value of 1 in this field is
-    legal, though unlikely to be useful. A single-segment header file
-    must not include this field, even with a value of 1.
-  - This field is separated from the record name by a '/', not by
-    whitespace.
-- **Number of signals**.
-  - Note that this is not necessarily equal to the number of signal
-    files, since two or more signals can share a signal file. This
-    number must not be negative; a value of zero is legal, however.
-- **Sampling frequency** [optional].
-  - This number can be expressed in any format legal for scanf(3)
-    input of floating point numbers (thus '360', '360.', '360.0', and
-    '3.6e2' are all legal and equivalent).
-- **Counter frequency** [optional].
-  - A floating-point number, in the same format as the sampling
-    frequency. A value that is not positive is treated as not given.
-  - It can be present only if the sampling frequency is also present.
-    This field is separated from the sampling frequency by a '/', not
-    by whitespace.
-- **Base counter value** [optional].
-  - A floating-point number.
-  - It can be present only if the counter frequency is also present.
-    This field is surrounded by parentheses: '()', and is not
-    separated from the previous field by whitespace.
-- **Number of samples per signal** [optional].
-  - It can be present only if the sampling frequency is also present.
-- **Base time** [optional].
-  - In `HH:MM:SS` format, using a 24-hour clock. eg. `13:05:00` and
-    `13:5:0` both represent 1:05 pm.
-  - It can be present only if the number of samples is also present.
-- **Base date** [optional].
-  - In `DD/MM/YYYY` format (e.g., `25/4/1989` is 25 April 1989).
-  - It can be present only if the base time is also present.
+```txt
+NAME[/SEGMENTS] SIGNALS [FREQ[/COUNTERFREQ[(BASECOUNTER)]] [FRAMES [TIME [DATE]]]]
+```
 
-> **To do:** Published headers also give fractional seconds in the
-> base time (for example, `00:31:25.894`). Decide whether to recognise
-> this. See [#27](https://github.com/wfdb/wfdb-spec/issues/27).
+Square brackets mark optional parts. A part in square brackets can be
+present only if the part that encloses it is present. For example,
+`TIME` can be present only if `FRAMES` is present.
+
+| Part          | Field                                                        | Form                     |
+| ------------- | ------------------------------------------------------------ | ------------------------ |
+| `NAME`        | [Record name](../model/records.md#record-names)              | Text                     |
+| `SEGMENTS`    | Number of segments                                           | Integer, at least 1      |
+| `SIGNALS`     | Number of signals                                            | Integer, at least 0      |
+| `FREQ`        | [Sampling frequency](../model/records.md#sampling-frequency) | [Number](#numbers)       |
+| `COUNTERFREQ` | [Counter frequency](../model/records.md#counter-frequency)   | [Number](#numbers)       |
+| `BASECOUNTER` | [Base counter value](../model/records.md#base-counter-value) | [Number](#numbers)       |
+| `FRAMES`      | [Number of frames](../model/records.md#number-of-frames)     | Integer, at least 0      |
+| `TIME`        | [Base time](../model/records.md#base-time)                   | [Time](#times-and-dates) |
+| `DATE`        | [Base date](../model/records.md#base-date)                   | [Date](#times-and-dates) |
+
+`SEGMENTS` is present if, and only if, the record is a multi-segment
+record. It follows the record name after a `/`, with no whitespace.
+
+`COUNTERFREQ` follows the sampling frequency after a `/`, and
+`BASECOUNTER` follows it in parentheses, with no whitespace. Readers
+MUST treat a counter frequency that is not greater than zero as not
+given.
+
+A `FRAMES` value of 0 means that the number of frames is not given.
 
 ## Signal Lines
 
-Each non-empty, non-comment line following the record line in a
-single-segment header file contains the fields of one signal,
-beginning with signal 0. Header files must contain valid signal lines
-for at least as many signals as were indicated in the record line. Any
-extra signal lines are to be disregarded.
+Each signal line describes one [signal](../model/signals.md), starting
+with signal 0. It has the form:
 
-From left to right in each line, the fields are:
+```txt
+FILE FORMAT[xSPF][:SKEW][+OFFSET] [GAIN[(BASELINE)][/UNITS] [RES [ZERO [INIT [CHECKSUM [BLOCK [DESCRIPTION]]]]]]]
+```
 
-- **File name**.
-  - This is the first field in the signal line. The sum of the lengths
-    of the file name and description fields is limited to 80
-    characters.
-- **Format**.
-  - The following three optional fields, if present, are bound to the
-    format field (i.e., not separated from it by whitespace).
-- **Samples per frame** [optional].
-  - This field is separated from the previous field by an 'x'. It is
-    conventionally omitted when its value is 1.
-- **Skew** [optional].
-  - This field is separated from the previous field by a ':'.
-- **Byte offset** [optional].
-  - This field is separated from the previous field by a '+'.
-- **ADC gain** [optional].
-  - A floating-point number. A value of zero means that the signal is
-    uncalibrated, as when the field is not given.
-- **Baseline** [optional].
-  - An integer.
-  - It can be present only if the ADC gain is also present. This field
-    is surrounded by parentheses: '()', and is not separated from the
-    previous field by whitespace.
-- **Units** [optional].
-  - It can be present only if the ADC gain is also present. It follows
-    the baseline field if that field is present, or the gain field if
-    the baseline field is absent. This field is separated from the
-    previous field by a '/', not by whitespace.
-- **ADC resolution** [optional].
-  - A value of zero is treated as not given.
-  - It can be present only if the ADC gain is also present.
-- **ADC zero** [optional].
-  - It can be present only if the ADC resolution is also present.
-- **Initial value** [optional].
-  - It can be present only if the ADC zero is also present.
-- **Checksum** [optional].
-  - A value of zero may be used as a placeholder if the number of
-    samples is unspecified.
-  - It can be present only if the initial value is also present.
-- **Block size** [optional].
-  - It can be present only if the checksum is present.
-- **Description** [optional].
-  - Any text, excluding ASCII control characters, between the block
-    size field and the end of the line. Whitespace between the block
-    size and description fields is not considered to be part of the
-    description.
-  - It can be present only if the block size is present.
+| Part          | Field                                                      | Form                |
+| ------------- | ---------------------------------------------------------- | ------------------- |
+| `FILE`        | [File name](../model/signals.md#file-name)                 | Text                |
+| `FORMAT`      | [Format](../model/signals.md#format)                       | Integer             |
+| `SPF`         | [Samples per frame](../model/signals.md#samples-per-frame) | Integer, at least 1 |
+| `SKEW`        | [Skew](../model/signals.md#skew)                           | Integer, at least 0 |
+| `OFFSET`      | [Byte offset](../model/signals.md#byte-offset)             | Integer, at least 0 |
+| `GAIN`        | [ADC gain](../model/signals.md#adc-gain)                   | [Number](#numbers)  |
+| `BASELINE`    | [Baseline](../model/signals.md#baseline)                   | Integer             |
+| `UNITS`       | [Units](../model/signals.md#units)                         | Text                |
+| `RES`         | [ADC resolution](../model/signals.md#adc-resolution)       | Integer, at least 0 |
+| `ZERO`        | [ADC zero](../model/signals.md#adc-zero)                   | Integer             |
+| `INIT`        | [Initial value](../model/signals.md#initial-value)         | Integer             |
+| `CHECKSUM`    | [Checksum](../model/signals.md#checksum)                   | Integer             |
+| `BLOCK`       | [Block size](../model/signals.md#block-size)               | Integer             |
+| `DESCRIPTION` | [Description](../model/signals.md#description)             | Text                |
 
-## Comment Lines
+`SPF`, `SKEW` and `OFFSET` follow the format with no whitespace, after
+`x`, `:` and `+`. `BASELINE` follows the gain in parentheses, and
+`UNITS` follows the gain (or the baseline, if present) after a `/`,
+with no whitespace.
 
-Comment lines may appear anywhere in a header file. The first printing
-character in a comment line must be '#'. The content of comment lines
-(excluding the initial #) that follow the last signal line are called
-'info strings'.
+`DESCRIPTION` is the rest of the line after the block size, and can
+contain spaces.
+
+Some values mean that a field is not given:
+
+- A `GAIN` of 0 means that the signal is uncalibrated. A writer that
+  needs to write a baseline or units for an uncalibrated signal writes
+  a gain of 0.
+- A `RES` of 0 means that the ADC resolution is not given.
+- A `CHECKSUM` of 0, in a record whose number of frames is not given,
+  means that the checksum is not given.
+
+For signals that have no signal file, such as those in
+[format 0](./signal-files.md#format-0), writers SHOULD write `~` as
+the file name.
+
+For compatibility with older readers, the file name and description
+together SHOULD be at most 80 characters long.
 
 ## Segment Lines
 
-Each non-empty, non-comment line following the record line in the
-header file of a multi-segment record contains the fields of one
-segment, beginning with segment 0. Info strings cannot be used in the
-header file of a multi-segment record. The header file must contain
-valid segment lines for at least as many segments as were indicated in
-the record line. Any extra segment lines are to be ignored.
+Each segment line describes one
+[segment](../model/multi-segment-records.md), starting with segment 0.
+It has the form:
 
-Each segment line contains the following fields:
+```txt
+NAME LENGTH
+```
 
-- **Record name**.
-  - The record name '~' identifies a null segment, which has no header
-    or signal files.
-- **Number of samples per signal**.
-  - This field is separated from the previous field by whitespace.
+`NAME` is the record name of the segment, or `~` for a null segment.
+`LENGTH` is the length of the segment in frames, an integer of at
+least 0.
 
-In the header file of a layout segment, which has no signal files, the
-signal file names are written as '~'.
+## Comment Lines
+
+A comment line is a line whose first character, other than spaces and
+tabs, is `#`. The text after the `#` is a
+[comment](../model/records.md#comments) of the record.
+
+Comment lines that follow the last signal line of a single-segment
+record, and that start with `#` with no whitespace before it, are
+called **info strings**. Writers SHOULD write the comments of a record
+as info strings. Readers MAY ignore other comment lines.
+
+## Numbers
+
+Integers are written in decimal, with an optional leading `-`.
+
+Frequencies, the base counter value and the ADC gain are written as
+decimal numbers, with an optional leading `-`, an optional fractional
+part, and an optional exponent, such as `360`, `360.0`, `0.5` or
+`3.6e2`. Writers SHOULD write them in decimal notation, without an
+exponent.
+
+## Times and Dates
+
+The base time has the form `H:M:S`, where `H` is hours (0 to 23), `M`
+is minutes (0 to 59), and `S` is seconds (0 to 59), optionally with a
+decimal part, such as `13:05:00` or `0:31:25.894`. Writers SHOULD
+write two digits for hours, minutes and seconds, and at most three
+decimal places for seconds. Readers SHOULD also accept the forms `M:S`
+and `S`.
+
+The base date has the form `D/M/Y`, where `D` is the day (1 to 31),
+`M` is the month (1 to 12), and `Y` is the year, such as `25/4/1989`
+or `25/04/1989`. Writers SHOULD write four digits for the year.
+
+Writers SHOULD NOT write a base time or base date that is not known.
+Readers SHOULD treat a date with a day, month or year of 0 as not
+given.
 
 ## Examples
 
-### Example 1: MIT DB Record 100
+### MIT-BIH Arrhythmia Database, Record 100
 
 ```txt
-100 2 360 650000
+100 2 360 650000 0:0:0 0/0/0
 100.dat 212 200 11 1024 995 -22131 0 MLII
-
 100.dat 212 200 11 1024 1011 20052 0 V5
-
 # 69 M 1085 1629 x1
 # Aldomet, Inderal
 ```
 
-This header specifies 2 signals each sampled at 360 Hz, each 650000
-samples (slightly over 30 minutes) long. The starting time and date
-were not recorded.
+The record has 2 signals, sampled at 360 frames per second, and is
+650000 frames long. Both signals are stored in one signal file,
+`100.dat`, in format 212. Each has an ADC gain of 200 ADC units per
+millivolt (the units are not given, so they are millivolts), an ADC
+resolution of 11 bits and an ADC zero of 1024. The baseline is not
+given, so it is equal to the ADC zero. The initial values are 995 and
+1011, the checksums are -22131 and 20052, and the block sizes are 0.
+The descriptions are `MLII` and `V5`. The last two lines are info
+strings.
 
-Both signals are stored in the same format 212 signal file: 100.dat.
-The gain for each signal was the (default) 200 ADC units per millivolt
-(the default physical unit), and the ADC had 11-bit resolution and an
-offset such that its output was 1024 ADC units given an input exactly
-in the middle of its range.
+The record line gives a base time of `0:0:0` and a base date of
+`0/0/0`, which older writers used to mean that neither was recorded.
+Readers treat the date as not given, but read the time as midnight. A
+writer following this specification would leave both out.
 
-The baseline is not given explicitly, and is thus defaults to the ADC
-zero value of 1024. The first samples acquired had values of 995 and
-1011 (i.e., both signals began slightly below 0 VDC). The checksums of
-the 650000 samples are -22131 and 20052, and I/O may be performed in
-blocks of any desired size, since the block size fields are zero. The
-signal descriptions specify which leads were used: MLII and V5.
-
-Finally, the last two lines contain info strings. The first info
-string specifies the sex and age of the subject and data about the
-recording, and the second lists the subject’s medications.
-
-### Example 2: Modified AHA DB Record 7001
+### Signals in Separate Files
 
 ```txt
 7001 2 250 525000
@@ -207,16 +217,13 @@ d0.7001 8 100 10 0 -53 -1279 0 ECG signal 0
 d1.7001 8 100 10 0 -69 15626 0 ECG signal 1
 ```
 
-Each signal is kept in its own signal file, specified by its filename.
-The signals are kept in 8-bit first difference format, but the
-sampling rate requires that the signals be scaled down (from 12-bit to
-10-bit ADC resolution) to stay within the slew rate limits imposed by
-the format. Note that signal checksums (-1279 and 15626 in this
-example) are derived from the reconstructed sample values, and not
-from the first differences; thus they should not change if the signals
-are reformatted.
+This is record 7001 of the AHA Database. Each signal is stored in its
+own file, in format 8 (first differences). The descriptions contain
+spaces. In the version of this example in the WFDB Application Guide,
+the file names include directories, which this specification does not
+allow.
 
-### Example 3: Multi-segment Header File
+### Multi-segment Record with a Fixed Layout
 
 ```txt
 multi/3 2 360 45000
@@ -225,20 +232,42 @@ null 1800
 100s 21600
 ```
 
-This header file is a sample of a multi-segment record. The first line
-contains the record name ("multi"), the number of segments (there are
-3), the number of signals (2; this must be the same in each segment),
-the sampling frequency (360), and the total length of the record in
-sample intervals (45000; this must be the sum of the segment lengths).
+The record `multi` has 3 segments and 2 signals, and is 45000 frames
+long: the sum of its segment lengths. Segments 0 and 2 are the same
+record, `100s`. Segment 1 is a record named `null`, supplied with the
+WFDB Software Package, whose header file starts:
 
-The second line contains the record name ("100s") of the first segment
-of the record, and its length in sample intervals (21600). The third
-and fourth lines contain the record names and lengths of the remaining
-segments.
+```txt
+null 2 360 1800
+* 0 0 0 0 0 0
+* 0 0 0 0 0 0
+```
 
-Note that a segment may appear more than once in a multi-segment
-record, as in this sample, and that storage formats may vary between
-segments. The second segment is an ordinary record named "null", whose
-signals are in format 0: they have no signal file, and every sample
-reads as zero. The other segments are in format 8. (A null segment
-would instead be written with the record name '~'.)
+Its signals are in format 0, so it has no signal files (the `*` file
+names are not used), and its samples are invalid when read.
+
+### Multi-segment Record with a Variable Layout
+
+The header file `example-01.hea`:
+
+```txt
+example-01/4 2 125 3000 16:57:00.250 26/10/2023
+example-01_layout 0
+example-01_0001 1000
+~ 500
+example-01_0002 1500
+```
+
+Segment 0 has a length of 0, so it is the layout segment, and the
+record has a variable layout. Segment 2 is a null segment. The record
+starts at 250 milliseconds after 16:57 on 26 October 2023. The header
+file of the layout segment, `example-01_layout.hea`:
+
+```txt
+example-01_layout 2 125 0
+~ 0 100/mV 10 0 0 0 0 II
+~ 0 1/mmHg 12 0 0 0 0 ABP
+```
+
+The signals of segments `example-01_0001` and `example-01_0002` are
+matched to `II` and `ABP` by their descriptions.
