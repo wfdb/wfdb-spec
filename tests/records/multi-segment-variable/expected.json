@@ -1,0 +1,70 @@
+{
+  "description": "A variable-layout record. Segment 1 has the signals in a different order, with different gains and baselines, and an invalid sample. Segment 2 is a null segment. Segment 3 has only one of the signals.",
+  "spec": [
+    "spec/model/multi-segment-records.md#variable-layout",
+    "spec/model/multi-segment-records.md#null-segments"
+  ],
+  "record": "variable",
+  "header": {
+    "record_name": "variable",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 7,
+    "base_time": null,
+    "base_date": null
+  },
+  "segments": [
+    {
+      "record_name": "variable_layout",
+      "length": 0
+    },
+    {
+      "record_name": "variable_1",
+      "length": 3
+    },
+    {
+      "record_name": null,
+      "length": 2
+    },
+    {
+      "record_name": "variable_3",
+      "length": 2
+    }
+  ],
+  "signals": [
+    {
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "description": "II"
+    },
+    {
+      "adc_gain": 10.0,
+      "baseline": 100,
+      "units": "mmHg",
+      "description": "ABP"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      180,
+      200,
+      220,
+      null,
+      null,
+      7,
+      8
+    ],
+    [
+      200,
+      210,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  ]
+}

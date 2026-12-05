@@ -1,0 +1,84 @@
+{
+  "description": "Format 212 with an odd number of samples in the file (three signals, three frames), so the last sample is stored in 2 bytes.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-212"
+  ],
+  "record": "format212odd",
+  "header": {
+    "record_name": "format212odd",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 3,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "format212odd.dat",
+      "format": 212,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 1,
+      "checksum": 6,
+      "block_size": 0,
+      "description": "signal 0"
+    },
+    {
+      "file_name": "format212odd.dat",
+      "format": 212,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": -1,
+      "checksum": -6,
+      "block_size": 0,
+      "description": "signal 1"
+    },
+    {
+      "file_name": "format212odd.dat",
+      "format": 212,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 2047,
+      "checksum": -2048,
+      "block_size": 0,
+      "description": "signal 2"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      -1,
+      -2,
+      -3
+    ],
+    [
+      2047,
+      -2047,
+      null
+    ]
+  ]
+}

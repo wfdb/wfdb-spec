@@ -32,6 +32,11 @@ should also NOT be further used.
 > guides. We are working to migrate the documentation to this
 > repository in order to separate the spec from the implementation.
 
+## Test Records
+
+The [tests](./tests) directory holds small WFDB records, with the
+values a reader should produce from each, for testing WFDB software.
+
 ## Discussions and Issues
 
 We strongly encourage WFDB users to participate in the

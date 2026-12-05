@@ -1,0 +1,69 @@
+{
+  "description": "Line endings with carriage returns, tabs, repeated whitespace, empty lines, a version line, comment lines in several places, and info strings. The second description has spaces inside it and a trailing space, which is not part of it.",
+  "spec": [
+    "spec/encodings/header-files.md#text",
+    "spec/encodings/header-files.md#structure",
+    "spec/encodings/header-files.md#version-line",
+    "spec/encodings/header-files.md#comment-lines"
+  ],
+  "record": "syntax",
+  "header": {
+    "record_name": "syntax",
+    "sampling_frequency": 100.0,
+    "counter_frequency": 100.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 3,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "syntax.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 1,
+      "checksum": 6,
+      "block_size": 0,
+      "description": "first signal"
+    },
+    {
+      "file_name": "syntax.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 100.0,
+      "baseline": -5,
+      "units": "mmHg",
+      "adc_resolution": 16,
+      "adc_zero": 0,
+      "initial_value": -1,
+      "checksum": -6,
+      "block_size": 0,
+      "description": "second  signal"
+    }
+  ],
+  "comments": [
+    "info string 1",
+    "info string 2"
+  ],
+  "samples": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      -1,
+      -2,
+      -3
+    ]
+  ]
+}

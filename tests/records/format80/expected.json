@@ -1,0 +1,71 @@
+{
+  "description": "Format 80 (8-bit offset binary): two signals in one file, with the largest and smallest valid values, and invalid samples.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-80",
+    "spec/encodings/signal-files.md#invalid-samples",
+    "spec/encodings/signal-files.md#layout"
+  ],
+  "record": "format80",
+  "header": {
+    "record_name": "format80",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 6,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "format80.dat",
+      "format": 80,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 8,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": -128,
+      "block_size": 0,
+      "description": "signal 0"
+    },
+    {
+      "file_name": "format80.dat",
+      "format": 80,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 8,
+      "adc_zero": 0,
+      "initial_value": 126,
+      "checksum": -121,
+      "block_size": 0,
+      "description": "signal 1"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      1,
+      -1,
+      127,
+      -127,
+      null
+    ],
+    [
+      126,
+      null,
+      -126,
+      100,
+      -100,
+      7
+    ]
+  ]
+}
