@@ -2,149 +2,210 @@
 
 > This section is normative.
 
-A WFDB signal file stores consecutive samples of digital signal
-values, for one or more of the [signals](../model/signals.md) of a
-record.
+A signal file holds the samples of one or more
+[signals](../model/signals.md) of a record, in one of the
+[formats](#formats) below. All signals in a file have the same format.
+Signal files are binary, and are read the same way on any computer.
 
-## Storage
+Signal files SHOULD have the extension `.dat`, such as `100.dat`, but
+any [file name](../model/signals.md#file-name) is allowed.
 
-A signal file can contain one or more channels of digital data. When a
-multi-channel signal is multiplexed into a single signal file, the
-samples for each channel are stored alternately. ie. For a 3 channel
-signal with 1000 samples per channel, the samples would be stored in
-the order: V<sub>0,0</sub>, V<sub>0,1</sub>, V<sub>0,2</sub>,
-V<sub>1,0</sub>, ... , V<sub>999,0</sub>, V<sub>999,1</sub>,
-V<sub>999,2</sub>
+## Layout
 
-Because of this deterministic storage mechanism, libraries can
-efficiently seek and read only the relevant file sections, in order to
-return a desired signal range.
+A signal file starts with the number of bytes given by the
+[byte offset](../model/signals.md#byte-offset), which readers ignore.
+The samples follow.
 
-Note: There is a slight caveat for
-[file formats](#signal-file-formats), such as 212, in which sample
-values don't fully align on byte boundaries. However, the samples are
-still stored in the order that they are decoded from the file.
+When a file holds more than one signal, their samples are interleaved,
+frame by frame. For each frame, the file holds the samples of each of
+its signals in signal order, and for each signal, as many consecutive
+samples as its
+[samples per frame](../model/signals.md#samples-per-frame).
 
-### Multiple Samples/Frame
+For example, a file with three signals, each with one sample per
+frame, holds the samples in this order, where _v_<sub>_f_,_s_</sub> is
+the sample of signal _s_ in frame _f_:
 
-In certain cases, a channel can contain more than one sample per
-frame. In this case, the samples within a frame for a single channel
-are stored consecutively, before the samples for the next channel.
+_v_<sub>0,0</sub>, _v_<sub>0,1</sub>, _v_<sub>0,2</sub>,
+_v_<sub>1,0</sub>, _v_<sub>1,1</sub>, _v_<sub>1,2</sub>, ...
 
-ie. For a two-channel signal, where channel 0 has one sample/frame,
-and channel 1 has two samples/frame, the values would be stored:
-V<sub>0,1a</sub>, V<sub>0,1b</sub>, V<sub>0,2</sub>, V<sub>1,1a</sub>,
-etc.
+If signal 1 instead had two samples per frame, the order would be:
 
-## File Names
+_v_<sub>0,0</sub>, _v_<sub>0,1a</sub>, _v_<sub>0,1b</sub>,
+_v_<sub>0,2</sub>, _v_<sub>1,0</sub>, _v_<sub>1,1a</sub>,
+_v_<sub>1,1b</sub>, _v_<sub>1,2</sub>, ...
 
-Signal files should, have the `.dat` file extension. Though
-technically, they are not required to, as long as the file name
-matches the dat file name specified in the
-[header file](./header-files.md) identifying it.
+This order is the **sample stream** of the file. The
+[formats](#formats) below say how the sample stream is stored as
+bytes. Where a format packs several samples together, it packs
+consecutive samples of the stream, which can belong to different
+signals.
 
-Signal file names are case sensitive, and should only contain
-alphanumerics, hyphens, and underscores only.
+If a signal has a [skew](../model/signals.md#skew) of _k_, its first
+_k_ samples in the file come before its frame 0. Readers discard them.
 
-## Signal File Formats
+If the record's
+[number of frames](../model/records.md#number-of-frames) is given, a
+signal file SHOULD hold exactly that many frames (plus any skewed
+samples). Readers MAY ignore any data after them.
 
-There are several WFDB signal file formats, and all of them support
-multiplexed signals.
+## Invalid Samples
 
-> **To do:** Describe format 0 (no signal file), and formats 508, 516
-> and 524, which store samples compressed with FLAC (see
-> [#10](https://github.com/wfdb/wfdb-spec/issues/10)).
+A sample can be **invalid**, meaning that its value is not known: for
+example, if a sensor was disconnected. In every format except format
+8, an invalid sample is stored as the smallest value that the format
+can hold:
+
+| Formats          | Invalid sample value |
+| ---------------- | -------------------- |
+| 80, 508          | −128                 |
+| 310, 311         | −512                 |
+| 212              | −2048                |
+| 16, 61, 160, 516 | −32768               |
+| 24, 524          | −8388608             |
+| 32               | −2147483648          |
+
+Readers MUST treat these values as invalid samples, and not as sample
+values. Format 8 cannot store invalid samples, and every sample of a
+format 0 signal is invalid.
+
+## Formats
+
+| Format | Description                                         | Bits per sample |
+| ------ | --------------------------------------------------- | --------------- |
+| 0      | [No signal file](#format-0)                         | —               |
+| 8      | [8-bit first differences](#format-8)                | 8               |
+| 16     | [16-bit, little-endian](#format-16)                 | 16              |
+| 24     | [24-bit, little-endian](#format-24)                 | 24              |
+| 32     | [32-bit, little-endian](#format-32)                 | 32              |
+| 61     | [16-bit, big-endian](#format-61)                    | 16              |
+| 80     | [8-bit offset binary](#format-80)                   | 8               |
+| 160    | [16-bit offset binary](#format-160)                 | 16              |
+| 212    | [12-bit, two samples in 3 bytes](#format-212)       | 12              |
+| 310    | [10-bit, three samples in 4 bytes](#format-310)     | 10              |
+| 311    | [10-bit, three samples in 4 bytes](#format-311)     | 10              |
+| 508    | [8-bit, FLAC compressed](#formats-508-516-and-524)  | 8               |
+| 516    | [16-bit, FLAC compressed](#formats-508-516-and-524) | 16              |
+| 524    | [24-bit, FLAC compressed](#formats-508-516-and-524) | 24              |
+
+Unless stated otherwise, samples are signed integers in two's
+complement form.
+
+### Format 0
+
+A format 0 signal has no signal file, and every one of its samples is
+[invalid](#invalid-samples). It is used for the signals of the layout
+segment of a
+[variable-layout record](../model/multi-segment-records.md#variable-layout),
+and to describe a record whose samples are not available.
 
 ### Format 8
 
-Each sample is represented as an 8-bit first difference; i.e., to get
-the value of sample n, sum the first n bytes of the sample data file
-together with the initial value from the header file. When format 8
-files are created, first differences which cannot be represented in 8
-bits are represented instead by the largest difference of the
-appropriate sign (-128 or +127), and subsequent differences are
-adjusted such that the correct amplitude is obtained as quickly as
-possible. Thus there may be loss of information if signals in another
-of the formats listed below are converted to format 8. Note that the
-first differences stored in multiplexed format 8 files are always
-determined by subtraction of successive samples from the same signal
-(otherwise signals with baselines which differ by 128 units or more
-could not be represented this way).
+Each sample is stored as one byte: a signed 8-bit difference from the
+previous sample of the same signal. Sample _n_ of a signal (counting
+from 0) is its [initial value](../model/signals.md#initial-value) plus
+its first _n_ + 1 differences. Writers SHOULD set the initial value to
+the first sample, so that the first difference is 0.
+
+A difference must be between −128 and 127. When the change between two
+samples is larger, writers store the largest difference of the right
+sign, and catch up over the following samples. Signals converted to
+format 8 can therefore lose information.
 
 ### Format 16
 
-Each sample is represented by a 16-bit two’s complement amplitude
-stored least significant byte first. Any unused high-order bits are
-sign-extended from the most significant bit.
+Each sample is stored in 2 bytes, least significant byte first.
 
 ### Format 24
 
-Each sample is represented by a 24-bit two’s complement amplitude
-stored least significant byte first.
+Each sample is stored in 3 bytes, least significant byte first.
 
 ### Format 32
 
-Each sample is represented by a 32-bit two’s complement amplitude
-stored least significant byte first.
+Each sample is stored in 4 bytes, least significant byte first.
 
 ### Format 61
 
-Each sample is represented by a 16-bit two’s complement amplitude
-stored most significant byte first.
+Each sample is stored in 2 bytes, most significant byte first.
 
 ### Format 80
 
-Each sample is represented by an 8-bit amplitude in offset binary form
-(i.e., 128 must be subtracted from each unsigned byte to obtain a
-signed 8-bit amplitude).
+Each sample is stored in 1 byte, in offset binary form: the byte, read
+as an unsigned integer from 0 to 255, minus 128.
 
 ### Format 160
 
-Each sample is represented by a 16-bit amplitude in offset binary form
-(i.e., 32,768 must be subtracted from each unsigned byte pair to
-obtain a signed 16-bit amplitude). As for format 16, the least
-significant byte of each pair is first.
+Each sample is stored in 2 bytes, least significant byte first, in
+offset binary form: the 2 bytes, read as an unsigned integer from 0 to
+65535, minus 32768.
 
 ### Format 212
 
-Each sample is represented by a 12-bit two’s complement amplitude. The
-first sample is obtained from the 12 least significant bits of the
-first byte pair (stored least significant byte first). The second
-sample is formed from the 4 remaining bits of the first byte pair
-(which are the 4 high bits of the 12-bit sample) and the next byte
-(which contains the remaining 8 bits of the second sample). The
-process is repeated for each successive pair of samples.
+Each pair of samples is stored in 3 bytes, _b_<sub>0</sub>,
+_b_<sub>1</sub> and _b_<sub>2</sub>:
+
+- The first sample is the 12-bit value whose bits 0 to 7 are
+  _b_<sub>0</sub>, and whose bits 8 to 11 are bits 0 to 3 of
+  _b_<sub>1</sub>.
+- The second sample is the 12-bit value whose bits 0 to 7 are
+  _b_<sub>2</sub>, and whose bits 8 to 11 are bits 4 to 7 of
+  _b_<sub>1</sub>.
+
+If the sample stream has an odd number of samples, the last sample is
+stored in 2 bytes, as _b_<sub>0</sub> and _b_<sub>1</sub>, with bits 4
+to 7 of _b_<sub>1</sub> set to 0.
 
 ### Format 310
 
-Each sample is represented by a 10-bit two’s-complement amplitude. The
-first sample is obtained from the 11 least significant bits of the
-first byte pair (stored least significant byte first), with the low
-bit discarded. The second sample comes from the 11 least significant
-bits of the second byte pair, in the same way as the first. The third
-sample is formed from the 5 most significant bits of each of the first
-two byte pairs (those from the first byte pair are the least
-significant bits of the third sample).
+Each group of three samples is stored in 4 bytes, as two 16-bit words,
+each least significant byte first. Call them _w_<sub>0</sub> and
+_w_<sub>1</sub>.
+
+- The first sample is bits 1 to 10 of _w_<sub>0</sub>.
+- The second sample is bits 1 to 10 of _w_<sub>1</sub>.
+- The third sample is the 10-bit value whose bits 0 to 4 are bits 11
+  to 15 of _w_<sub>0</sub>, and whose bits 5 to 9 are bits 11 to 15 of
+  _w_<sub>1</sub>.
+
+Bit 0 of each word is not used, and writers MUST set it to 0.
+
+If the sample stream ends with one sample that does not complete a
+group, it is stored as _w_<sub>0</sub> alone (2 bytes). If it ends
+with two, they are stored as _w_<sub>0</sub> and _w_<sub>1</sub> (4
+bytes), so that the file appears to end with an extra sample of 0.
 
 ### Format 311
 
-Each sample is represented by a 10-bit two’s-complement amplitude.
-Three samples are bit-packed into a 32-bit integer as for format 310,
-but the layout is different. Each set of four bytes is stored in
-little-endian order (least significant byte first, most significant
-byte last). The first sample is obtained from the 10 least significant
-bits of the 32-bit integer, the second is obtained from the next 10
-bits, the third from the next 10 bits, and the two most significant
-bits are unused. This process is repeated for each successive set of
-three samples.
+Each group of three samples is stored in 4 bytes, as one 32-bit word,
+least significant byte first:
 
-> **To do:** Describe how a file whose number of samples is not a
-> multiple of three ends (see
-> [#8](https://github.com/wfdb/wfdb-spec/discussions/8)).
+- The first sample is bits 0 to 9.
+- The second sample is bits 10 to 19.
+- The third sample is bits 20 to 29.
 
-## Missing Values
+Bits 30 and 31 are not used, and writers MUST set them to 0.
 
-> **To do:** Add the invalid sample representation for all file
-> formats. In each format, invalid samples are represented by the
-> minimum possible value (see
-> [#8](https://github.com/wfdb/wfdb-spec/discussions/8)).
+If the sample stream ends with one sample that does not complete a
+group, it is stored in the first 2 bytes of a word. If it ends with
+two, writers SHOULD store them in a full word (4 bytes), so that the
+file appears to end with an extra sample of 0. Readers MUST also
+accept two final samples stored in the first 3 bytes of a word.
+
+### Formats 508, 516 and 524
+
+The signal file is a stream in the
+[FLAC (Free Lossless Audio Codec)](https://xiph.org/flac/format.html)
+format, in which each signal of the file is one channel. The format
+gives the number of bits per sample of the FLAC stream: 8 for format
+508, 16 for format 516, and 24 for format 524.
+
+- A file MUST hold at most 8 signals, since FLAC supports at most 8
+  channels.
+- All signals in the file MUST have the same samples per frame.
+- Every sample MUST be within the range given by the bits per sample.
+- Writers SHOULD set the FLAC sample rate to 96000, whatever the
+  sampling frequency of the record. For compatibility with older FLAC
+  decoders, they SHOULD NOT set it to 88200, 176400 or 192000.
+
+FLAC blocks are not related to WFDB frames: a FLAC block can hold
+several frames, and a frame can be split between FLAC blocks.
