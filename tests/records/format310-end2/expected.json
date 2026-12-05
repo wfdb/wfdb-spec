@@ -3,6 +3,9 @@
   "spec": [
     "spec/encodings/signal-files.md#format-310"
   ],
+  "features": [
+    "format-310"
+  ],
   "record": "format310end2",
   "header": {
     "record_name": "format310end2",

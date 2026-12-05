@@ -4,6 +4,9 @@
     "spec/model/signals.md#samples-per-frame",
     "spec/encodings/signal-files.md#layout"
   ],
+  "features": [
+    "samples-per-frame"
+  ],
   "record": "multifreq",
   "header": {
     "record_name": "multifreq",

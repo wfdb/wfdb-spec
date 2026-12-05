@@ -31,18 +31,24 @@ what `generate.py` writes.
 
 `expected.json` holds an object with these keys:
 
-| Key           | Value                                                                             |
-| ------------- | --------------------------------------------------------------------------------- |
-| `description` | What the case tests.                                                              |
-| `spec`        | Links to the sections of the specification that the case tests.                   |
-| `record`      | The name of the record to read.                                                   |
-| `header`      | The [record fields](../spec/model/records.md#record-fields).                      |
-| `signals`     | The [signal fields](../spec/model/signals.md#signal-fields) of each signal.       |
-| `segments`    | For a multi-segment record, the record name and length of each segment.           |
-| `comments`    | The info strings of the header file.                                              |
-| `samples`     | The samples of each signal, at the signal's own sampling frequency, from frame 0. |
-| `annotator`   | For an annotation case, the annotator name of the annotation file to read.        |
-| `annotations` | The annotations, other than definition annotations and null annotations.          |
+| Key           | Value                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------- |
+| `description` | What the case tests.                                                                    |
+| `spec`        | Links to the sections of the specification that the case tests.                         |
+| `features`    | The [features](#features) that the case tests.                                          |
+| `record`      | The name of the record to read.                                                         |
+| `header`      | The [record fields](../spec/model/records.md#record-fields).                            |
+| `signals`     | The [signal fields](../spec/model/signals.md#signal-fields) of each signal.             |
+| `segments`    | For a multi-segment record, the record name and length of each segment.                 |
+| `comments`    | The [info strings](../spec/encodings/header-files.md#comment-lines) of the header file. |
+| `samples`     | The samples of each signal, at the signal's own sampling frequency, from frame 0.       |
+| `annotator`   | For an annotation case, the annotator name of the annotation file to read.              |
+| `annotations` | The annotations, other than definition annotations and null annotations.                |
+
+A key that is left out is not tested by the case. For example, the
+case for header syntax leaves out `comments`, since readers may return
+comment lines that are not info strings, and some cases give only some
+of the fields of each signal.
 
 Values are given after applying the values of fields that are not
 given, as listed in the data model. `null` means that a field is
@@ -64,16 +70,25 @@ Other details:
   `null` if the file does not give one, and `custom_types`, the types
   defined in the file. Annotation times are in ticks of the file's
   time resolution, or in frames if it gives none.
-- A case without `samples` tests only the header file, and has no
-  signal files.
+- A case without `samples` tests only the header file. It has no
+  signal files, so a reader that cannot open a record without them
+  should be given empty files.
+
+## Features
+
+Each case is labelled with the features of the specification that it
+tests, listed in `FEATURES` in [`generate.py`](./generate.py). Most
+cases test one feature, so that the
+[implementation report](#implementations) can show which features an
+implementation supports.
 
 ## Cases
 
 - **Header files:** the values of record and signal fields that are
   not given, signal lines that give only some fields, every record
-  field, base times and dates, and the syntax of header files
-  (carriage returns, tabs, empty lines, the version line, comment
-  lines and info strings).
+  field, base times and dates, info strings, descriptions, and the
+  syntax of header files (carriage returns, tabs, empty lines, the
+  version line and comment lines).
 - **Signal files:** every format except the FLAC formats (508, 516 and
   524), with the largest and smallest values and invalid samples, and
   the ends of files in formats 212, 310 and 311. Also samples per
@@ -83,3 +98,12 @@ Other details:
 - **Annotation files:** SKIP words forward and back, subtypes,
   channels and numbers, auxiliary information, a time resolution, and
   custom types.
+
+## Implementations
+
+[`IMPLEMENTATIONS.md`](../IMPLEMENTATIONS.md) shows which features
+each WFDB implementation supports. It is written by
+[`report.py`](./report.py) from the results of running each
+implementation on the test records, using an
+[adapter](./adapters/README.md) for each implementation. A scheduled
+workflow updates it, and opens a pull request when the results change.

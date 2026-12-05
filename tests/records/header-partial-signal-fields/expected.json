@@ -4,6 +4,9 @@
     "spec/model/signals.md#signal-fields",
     "spec/encodings/header-files.md#signal-lines"
   ],
+  "features": [
+    "default-values"
+  ],
   "record": "partial",
   "header": {
     "record_name": "partial",

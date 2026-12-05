@@ -3,6 +3,9 @@
   "spec": [
     "spec/model/records.md#record-fields"
   ],
+  "features": [
+    "default-values"
+  ],
   "record": "defaults",
   "header": {
     "record_name": "defaults",

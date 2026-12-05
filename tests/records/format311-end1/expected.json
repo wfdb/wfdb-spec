@@ -3,6 +3,9 @@
   "spec": [
     "spec/encodings/signal-files.md#format-311"
   ],
+  "features": [
+    "format-311"
+  ],
   "record": "format311end1",
   "header": {
     "record_name": "format311end1",

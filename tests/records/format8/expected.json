@@ -3,6 +3,9 @@
   "spec": [
     "spec/encodings/signal-files.md#format-8"
   ],
+  "features": [
+    "format-8"
+  ],
   "record": "format8",
   "header": {
     "record_name": "format8",

@@ -3,6 +3,9 @@
   "spec": [
     "spec/model/signals.md#signal-fields"
   ],
+  "features": [
+    "default-values"
+  ],
   "record": "sigdefaults",
   "header": {
     "record_name": "sigdefaults",

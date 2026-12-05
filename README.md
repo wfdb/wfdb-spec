@@ -36,6 +36,9 @@ should also NOT be further used.
 
 The [tests](./tests) directory holds small WFDB records, with the
 values a reader should produce from each, for testing WFDB software.
+[IMPLEMENTATIONS.md](./IMPLEMENTATIONS.md) shows which features of the
+specification each WFDB implementation supports, based on these
+records.
 
 ## Discussions and Issues
 

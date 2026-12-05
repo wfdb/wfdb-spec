@@ -4,6 +4,10 @@
     "spec/model/multi-segment-records.md#variable-layout",
     "spec/model/multi-segment-records.md#null-segments"
   ],
+  "features": [
+    "variable-layout",
+    "null-segments"
+  ],
   "record": "variable",
   "header": {
     "record_name": "variable",

@@ -4,6 +4,9 @@
     "spec/encodings/annotation-files.md#annotations",
     "spec/model/annotations.md#annotation-fields"
   ],
+  "features": [
+    "annotations"
+  ],
   "record": "annrec",
   "annotator": "atr",
   "time_resolution": null,

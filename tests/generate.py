@@ -317,18 +317,16 @@ def header_syntax():
         " # a comment between signal lines\r\n"
         "syntax.dat\t16 200(0)/mV 12 0 1 6 0 first signal\r\n"
         "   \r\n"
-        "syntax.dat 16 100(-5)/mmHg 16 0 -1 -6 0 second  signal \r\n"
-        "#info string 1\r\n"
-        "  # not an info string\r\n"
-        "#info string 2\r\n"
+        "syntax.dat 16 100(-5)/mmHg 16 0 -1 -6 0 second  signal\r\n"
+        "  # a comment after the signal lines\r\n"
     ).encode("ascii")
     first = [1, 2, 3]
     second = [-1, -2, -3]
     return {
         "description": "Line endings with carriage returns, tabs, repeated "
         "whitespace, empty lines, a version line, comment lines in several "
-        "places, and info strings. The second description has spaces "
-        "inside it and a trailing space, which is not part of it.",
+        "places, and descriptions with spaces in them. Readers may return "
+        "the comments or not, so they are not compared.",
         "spec": [
             "spec/encodings/header-files.md#text",
             "spec/encodings/header-files.md#structure",
@@ -357,8 +355,48 @@ def header_syntax():
                     "description": "second  signal",
                 },
             ],
-            "comments": ["info string 1", "info string 2"],
             "samples": [first, second],
+        },
+    }
+
+
+@case
+def header_info_strings():
+    lines = [
+        "infostrings 1 100",
+        "~ 0 200 12 0 0 0 0 a",
+        "#first info string",
+        "#second info string, with a # in it",
+        "#",
+    ]
+    return {
+        "description": "Info strings: comment lines after the last signal "
+        "line, with no whitespace before the #. The last is empty.",
+        "spec": ["spec/encodings/header-files.md#comment-lines"],
+        "files": {"infostrings.hea": header(lines)},
+        "expected": {
+            "record": "infostrings",
+            "comments": [
+                "first info string",
+                "second info string, with a # in it",
+                "",
+            ],
+        },
+    }
+
+
+@case
+def header_description_whitespace():
+    lines = ["descspace 1 100", "~ 0 200 12 0 0 0 0 ends with a space "]
+    return {
+        "description": "A description followed by a space, which is not part of it.",
+        "spec": ["spec/model/signals.md#description"],
+        "files": {"descspace.hea": header(lines)},
+        "expected": {
+            "record": "descspace",
+            "signals": [
+                {"description": "ends with a space"},
+            ],
         },
     }
 
@@ -717,37 +755,60 @@ def samples_per_frame():
 
 
 @case
-def skew_and_byte_offset():
-    # Signal 1 has a skew of 2: the file holds two of its samples before
-    # frame 0. They sum to 0, so the checksum is the same whether or not
-    # a reader includes them.
+def skew():
+    # Signal b has a skew of 2: the file holds two of its samples before
+    # frame 0. Its checksum covers its first 4 samples in the file: those
+    # two, and the samples of frames 0 and 1.
     before = [7, -7]
     a = [1, 2, 3, 4]
     b = [10, 20, 30, 40]
-    file_a = a + [0, 0]
-    file_b = before + b
-    stream = interleave([file_a, file_b], [1, 1], 6)
-    preamble = b"PREAMBLE"
+    stream = interleave([a + [0, 0], before + b], [1, 1], 6)
     lines = ["skew 2 250 4"]
     fields = []
     for samples, skew, desc in [(a, 0, "a"), (b, 2, "b")]:
-        line, f = signal(
-            "skew.dat", 16, samples, skew=skew, offset=len(preamble), desc=desc
-        )
+        cksum = checksum((before + b)[:4]) if skew else None
+        line, f = signal("skew.dat", 16, samples, skew=skew, cksum=cksum, desc=desc)
         lines.append(line)
         fields.append(f)
     return {
-        "description": "Two signals in one file that starts with an 8-byte "
-        "preamble. Signal b has a skew of 2, so its first two samples in "
-        "the file come before frame 0.",
-        "spec": [
-            "spec/model/signals.md#skew",
-            "spec/model/signals.md#byte-offset",
-        ],
-        "files": {"skew.hea": header(lines), "skew.dat": preamble + encode(16, stream)},
+        "description": "Two signals in one file. Signal b has a skew of 2, "
+        "so its first two samples in the file come before frame 0, and the "
+        "file holds two more frames than the record. The checksum of signal "
+        "b covers its first four samples in the file.",
+        "spec": ["spec/model/signals.md#skew"],
+        "files": {"skew.hea": header(lines), "skew.dat": encode(16, stream)},
         "expected": {
             "record": "skew",
             "header": record_fields("skew", frames=4),
+            "signals": fields,
+            "comments": [],
+            "samples": [a, b],
+        },
+    }
+
+
+@case
+def byte_offset():
+    a = [1, 2, 3, 4]
+    b = [10, 20, 30, 40]
+    preamble = b"PREAMBLE"
+    lines = ["offset 2 250 4"]
+    fields = []
+    for samples, desc in [(a, "a"), (b, "b")]:
+        line, f = signal("offset.dat", 16, samples, offset=len(preamble), desc=desc)
+        lines.append(line)
+        fields.append(f)
+    stream = interleave([a, b], [1, 1], 4)
+    return {
+        "description": "Two signals in one file that starts with an 8-byte preamble.",
+        "spec": ["spec/model/signals.md#byte-offset"],
+        "files": {
+            "offset.hea": header(lines),
+            "offset.dat": preamble + encode(16, stream),
+        },
+        "expected": {
+            "record": "offset",
+            "header": record_fields("offset", frames=4),
             "signals": fields,
             "comments": [],
             "samples": [a, b],
@@ -1018,6 +1079,105 @@ def annotation_definitions():
     }
 
 
+# --- Features -----------------------------------------------------------
+
+# The features of the specification that the test cases cover, with a
+# title and the section that describes each. The implementation report
+# groups the results of the test cases by feature.
+FEATURES = {
+    "header-syntax": ("Header file syntax", "spec/encodings/header-files.md#structure"),
+    "default-values": (
+        "Values of fields not given",
+        "spec/model/signals.md#signal-fields",
+    ),
+    "record-fields": (
+        "Counter frequency and base counter value",
+        "spec/model/records.md#record-fields",
+    ),
+    "base-time-and-date": (
+        "Base time and date",
+        "spec/encodings/header-files.md#times-and-dates",
+    ),
+    "info-strings": ("Info strings", "spec/encodings/header-files.md#comment-lines"),
+    "descriptions": ("Signal descriptions", "spec/model/signals.md#description"),
+    "format-0": ("Format 0", "spec/encodings/signal-files.md#format-0"),
+    "format-8": ("Format 8", "spec/encodings/signal-files.md#format-8"),
+    "format-16": ("Format 16", "spec/encodings/signal-files.md#format-16"),
+    "format-24": ("Format 24", "spec/encodings/signal-files.md#format-24"),
+    "format-32": ("Format 32", "spec/encodings/signal-files.md#format-32"),
+    "format-61": ("Format 61", "spec/encodings/signal-files.md#format-61"),
+    "format-80": ("Format 80", "spec/encodings/signal-files.md#format-80"),
+    "format-160": ("Format 160", "spec/encodings/signal-files.md#format-160"),
+    "format-212": ("Format 212", "spec/encodings/signal-files.md#format-212"),
+    "format-310": ("Format 310", "spec/encodings/signal-files.md#format-310"),
+    "format-311": ("Format 311", "spec/encodings/signal-files.md#format-311"),
+    "invalid-samples": (
+        "Invalid samples",
+        "spec/encodings/signal-files.md#invalid-samples",
+    ),
+    "samples-per-frame": (
+        "Multiple samples per frame",
+        "spec/model/signals.md#samples-per-frame",
+    ),
+    "skew": ("Skew", "spec/model/signals.md#skew"),
+    "byte-offset": ("Byte offset", "spec/model/signals.md#byte-offset"),
+    "fixed-layout": (
+        "Multi-segment records, fixed layout",
+        "spec/model/multi-segment-records.md#fixed-layout",
+    ),
+    "variable-layout": (
+        "Multi-segment records, variable layout",
+        "spec/model/multi-segment-records.md#variable-layout",
+    ),
+    "null-segments": (
+        "Null segments",
+        "spec/model/multi-segment-records.md#null-segments",
+    ),
+    "annotations": ("Annotation files", "spec/encodings/annotation-files.md"),
+    "annotation-definitions": (
+        "Annotation time resolution and custom types",
+        "spec/encodings/annotation-files.md#definitions",
+    ),
+}
+
+# The features that each test case covers.
+CASE_FEATURES = {
+    "header-record-defaults": ["default-values"],
+    "header-record-fields": ["record-fields", "base-time-and-date"],
+    "header-zero-date": ["base-time-and-date"],
+    "header-syntax": ["header-syntax"],
+    "header-info-strings": ["info-strings"],
+    "header-description-whitespace": ["descriptions"],
+    "header-signal-defaults": ["default-values"],
+    "header-partial-signal-fields": ["default-values"],
+    "header-adc-resolution-defaults": ["default-values"],
+    "format16": ["format-16", "invalid-samples"],
+    "format24": ["format-24", "invalid-samples"],
+    "format32": ["format-32", "invalid-samples"],
+    "format61": ["format-61", "invalid-samples"],
+    "format80": ["format-80", "invalid-samples"],
+    "format160": ["format-160", "invalid-samples"],
+    "format212": ["format-212", "invalid-samples"],
+    "format310": ["format-310", "invalid-samples"],
+    "format311": ["format-311", "invalid-samples"],
+    "format212-odd": ["format-212", "invalid-samples"],
+    "format310-end1": ["format-310"],
+    "format310-end2": ["format-310"],
+    "format311-end1": ["format-311"],
+    "format311-end2": ["format-311"],
+    "format311-unpadded": ["format-311"],
+    "format8": ["format-8"],
+    "format0": ["format-0"],
+    "samples-per-frame": ["samples-per-frame"],
+    "skew": ["skew"],
+    "byte-offset": ["byte-offset"],
+    "multi-segment-fixed": ["fixed-layout"],
+    "multi-segment-variable": ["variable-layout", "null-segments"],
+    "annotations": ["annotations"],
+    "annotation-definitions": ["annotation-definitions"],
+}
+
+
 # --- Main ---------------------------------------------------------------
 
 
@@ -1025,6 +1185,9 @@ def write(directory):
     for func in CASES:
         name = func.__name__.replace("_", "-")
         data = func()
+        features = CASE_FEATURES[name]
+        if not set(features) <= set(FEATURES):
+            raise ValueError(f"{name}: unknown features {features}")
         path = directory / name
         path.mkdir(parents=True)
         for filename, content in data["files"].items():
@@ -1032,6 +1195,7 @@ def write(directory):
         expected = {
             "description": data["description"],
             "spec": data["spec"],
+            "features": features,
             **data["expected"],
         }
         with open(path / "expected.json", "w") as f:

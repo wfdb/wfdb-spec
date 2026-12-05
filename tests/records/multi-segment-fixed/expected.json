@@ -4,6 +4,9 @@
     "spec/model/multi-segment-records.md#fixed-layout",
     "spec/encodings/header-files.md#segment-lines"
   ],
+  "features": [
+    "fixed-layout"
+  ],
   "record": "fixed",
   "header": {
     "record_name": "fixed",

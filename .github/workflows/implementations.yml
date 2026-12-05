@@ -1,0 +1,116 @@
+name: Implementations
+
+# Tests WFDB implementations against the test records, and opens a pull
+# request when IMPLEMENTATIONS.md changes. The results report what each
+# implementation supports, so this workflow does not fail when an
+# implementation differs from the specification.
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  wfdb-c:
+    name: WFDB Software Package
+    runs-on: ubuntu-latest
+    env:
+      WFDB_VERSION: 10.7.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build the WFDB library
+        run: |
+          curl -fsSL "https://github.com/bemoody/wfdb/archive/refs/tags/${WFDB_VERSION}.tar.gz" | tar xz
+          cd "wfdb-${WFDB_VERSION}"
+          ./configure --prefix="$HOME/wfdb" --without-netfiles --without-flac
+          make -C lib install
+      - name: Build the adapter
+        run: |
+          cc -Wall -o dump tests/adapters/wfdb-c/dump.c \
+            -I"$HOME/wfdb/include" -L"$HOME/wfdb/lib" -L"$HOME/wfdb/lib64" -lwfdb \
+            -Wl,-rpath,"$HOME/wfdb/lib" -Wl,-rpath,"$HOME/wfdb/lib64"
+      - name: Run the test records
+        run: |
+          python3 tests/report.py run --name "WFDB Software Package" \
+            --version "$WFDB_VERSION" --url https://github.com/bemoody/wfdb \
+            --output results/wfdb-c.json \
+            -- python3 tests/adapters/wfdb-c/adapter.py ./dump
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results-wfdb-c
+          path: results/
+
+  wfdb-python:
+    name: wfdb-python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the latest release of wfdb-python
+        run: python3 -m pip install --quiet wfdb
+      - name: Run the test records
+        run: |
+          version=$(python3 -c "import importlib.metadata as m; print(m.version('wfdb'))")
+          python3 tests/report.py run --name wfdb-python --version "$version" \
+            --url https://github.com/MIT-LCP/wfdb-python \
+            --output results/wfdb-python.json \
+            -- python3 tests/adapters/wfdb-python/adapter.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results-wfdb-python
+          path: results/
+
+  report:
+    name: Report
+    needs: [wfdb-c, wfdb-python]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: results-*
+          path: tests/results
+          merge-multiple: true
+      - name: Write IMPLEMENTATIONS.md
+        run: |
+          python3 tests/report.py render
+          npx --yes prettier@3.3.3 --write IMPLEMENTATIONS.md
+      - name: Ignore changes to the test dates alone
+        run: |
+          # Each run records the date it ran. If nothing else changed,
+          # discard the changes, so that no pull request is opened.
+          if git diff --quiet -I '"date":' -I '^Tested on ' -- IMPLEMENTATIONS.md tests/results; then
+            git checkout -- IMPLEMENTATIONS.md tests/results
+          fi
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: implementation-results
+          commit-message: Update the implementation results
+          title: Update the implementation results
+          body: |
+            The scheduled test of WFDB implementations against the test
+            records found changes in the results. See `IMPLEMENTATIONS.md`.
+          add-paths: |
+            IMPLEMENTATIONS.md
+            tests/results/*.json

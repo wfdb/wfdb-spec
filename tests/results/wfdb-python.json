@@ -1,0 +1,295 @@
+{
+  "name": "wfdb-python",
+  "version": "6.1.0",
+  "url": "https://github.com/MIT-LCP/wfdb-python",
+  "date": "2026-12-05",
+  "results": [
+    {
+      "case": "annotation-definitions",
+      "features": [
+        "annotation-definitions"
+      ],
+      "status": "error",
+      "messages": [
+        "IndexError: list index out of range"
+      ]
+    },
+    {
+      "case": "annotations",
+      "features": [
+        "annotations"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "byte-offset",
+      "features": [
+        "byte-offset"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format0",
+      "features": [
+        "format-0"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "format 0 is not supported"
+      ]
+    },
+    {
+      "case": "format16",
+      "features": [
+        "format-16",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format160",
+      "features": [
+        "format-160",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format212",
+      "features": [
+        "format-212",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format212-odd",
+      "features": [
+        "format-212",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format24",
+      "features": [
+        "format-24",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format310",
+      "features": [
+        "format-310",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format310-end1",
+      "features": [
+        "format-310"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format310-end2",
+      "features": [
+        "format-310"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format311",
+      "features": [
+        "format-311",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format311-end1",
+      "features": [
+        "format-311"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format311-end2",
+      "features": [
+        "format-311"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format311-unpadded",
+      "features": [
+        "format-311"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format32",
+      "features": [
+        "format-32",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format61",
+      "features": [
+        "format-61",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format8",
+      "features": [
+        "format-8"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "format80",
+      "features": [
+        "format-80",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "header-adc-resolution-defaults",
+      "features": [
+        "default-values"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "header-description-whitespace",
+      "features": [
+        "descriptions"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "header-info-strings",
+      "features": [
+        "info-strings"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "header-partial-signal-fields",
+      "features": [
+        "default-values"
+      ],
+      "status": "differs",
+      "messages": [
+        "signals[0].adc_gain: expected null, got 200.0",
+        "signals[1].adc_resolution: expected 12, got 0"
+      ]
+    },
+    {
+      "case": "header-record-defaults",
+      "features": [
+        "default-values"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "header-record-fields",
+      "features": [
+        "record-fields",
+        "base-time-and-date"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "header-signal-defaults",
+      "features": [
+        "default-values"
+      ],
+      "status": "differs",
+      "messages": [
+        "signals[0].adc_gain: expected null, got 200.0"
+      ]
+    },
+    {
+      "case": "header-syntax",
+      "features": [
+        "header-syntax"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "header-zero-date",
+      "features": [
+        "base-time-and-date"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "multi-segment-fixed",
+      "features": [
+        "fixed-layout"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "multi-segment-variable",
+      "features": [
+        "variable-layout",
+        "null-segments"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "samples-per-frame",
+      "features": [
+        "samples-per-frame"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "skew",
+      "features": [
+        "skew"
+      ],
+      "status": "differs",
+      "messages": [
+        "samples[1]: expected [10, 20, 30, 40], got [10, 20, null, null]"
+      ]
+    }
+  ]
+}
