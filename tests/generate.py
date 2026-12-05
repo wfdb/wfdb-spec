@@ -314,7 +314,7 @@ def header_syntax():
         "\r\n"
         "  # a comment before the record line\r\n"
         "syntax\t2  100   3\r\n"
-        "# a comment between signal lines\r\n"
+        " # a comment between signal lines\r\n"
         "syntax.dat\t16 200(0)/mV 12 0 1 6 0 first signal\r\n"
         "   \r\n"
         "syntax.dat 16 100(-5)/mmHg 16 0 -1 -6 0 second  signal \r\n"
