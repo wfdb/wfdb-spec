@@ -2,24 +2,24 @@
 
 > This section is informative.
 
-Before this specification, the WFDB format was defined by the WFDB
-Software Package and its documentation, the
+Before this specification, the WFDB format was defined by WFDB C
+(formerly called the WFDB Software Package) and its documentation, the
 [WFDB Application Guide](https://physionet.org/physiotools/wag/) and
 the [WFDB Programmer's Guide](https://physionet.org/physiotools/wpg/).
 Changes to the format were tied to versions of the software.
 
 Earlier drafts of the header file specification were called "WFDB
-Header File version 10". They were based on the behavior of the WFDB
-Software Package as of version 10.4.0, released on 2006-03-02. That
-version extended the format of version 10.0.0, released on 2001-01-15,
-in a backwards compatible manner, by adding new fields. A vast
-majority of existing WFDB header files conform to that format. Prior
-formats are considered obsolete.
+Header File version 10". They were based on the behavior of WFDB C as
+of version 10.4.0, released on 2006-03-02. That version extended the
+format of version 10.0.0, released on 2001-01-15, in a backwards
+compatible manner, by adding new fields. A vast majority of existing
+WFDB header files conform to that format. Prior formats are considered
+obsolete.
 
 ## Changes by Software Version
 
 The following changes to the header and signal file formats, and to
-how the WFDB library interprets them, were collected in
+how WFDB C interprets them, were collected in
 [#8](https://github.com/wfdb/wfdb-spec/discussions/8). Most are fixes
 of some sort, but since older software can read newer files
 (incorrectly), they can also be regarded as changes to the format.

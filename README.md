@@ -5,7 +5,7 @@ Database (WFDB) files and concepts. See the [spec](./spec) directory
 for the formal documentation.
 
 Go to <https://wfdb.io> for an overview of WFDB, along with a list of
-available WFDB software packages.
+available WFDB packages, such as WFDB C and WFDB Python.
 
 ## WFDB File Specifications
 
@@ -15,17 +15,17 @@ The specification details a set of
 as "WFDB format."
 
 These file formats were invented along with, and used by, the original
-WFDB software package. Traditionally, the software package and the
-specifications were inextricably linked, which has led to ambiguity
-about what "WFDB format" actually means. Historically, these file
-formats have also been referred to as "MIT format." This term should
-NOT be further used.
+WFDB package, WFDB C (formerly called the WFDB Software Package).
+Traditionally, WFDB C and the specifications were inextricably linked,
+which has led to ambiguity about what "WFDB format" actually means.
+Historically, these file formats have also been referred to as "MIT
+format." This term should NOT be further used.
 
-There are also other file formats that the original WFDB software
-package supports reading, including [EDF](https://www.edfplus.info/)
-and AHA. These file formats are NOT part of the WFDB specification,
-despite being frequently referred to as "WFDB compatible." This term
-should also NOT be further used.
+There are also other file formats that WFDB C supports reading,
+including [EDF](https://www.edfplus.info/) and AHA. These file formats
+are NOT part of the WFDB specification, despite being frequently
+referred to as "WFDB compatible." This term should also NOT be further
+used.
 
 > Currently, the WFDB specifications are mostly located in the WFDB
 > [Programmer's](https://physionet.org/physiotools/wpg/)/[Application](https://physionet.org/physiotools/wag/wag.htm)
@@ -36,6 +36,9 @@ should also NOT be further used.
 
 The [tests](./tests) directory holds small WFDB records, with the
 values a reader should produce from each, for testing WFDB software.
+[IMPLEMENTATIONS.md](./IMPLEMENTATIONS.md) shows which features of the
+specification each WFDB implementation supports, based on these
+records.
 
 ## Discussions and Issues
 

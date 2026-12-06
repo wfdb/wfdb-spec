@@ -4,6 +4,10 @@
     "spec/encodings/header-files.md#record-line",
     "spec/encodings/header-files.md#times-and-dates"
   ],
+  "features": [
+    "record-fields",
+    "base-time-and-date"
+  ],
   "record": "fields",
   "header": {
     "record_name": "fields",

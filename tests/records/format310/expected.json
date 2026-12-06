@@ -5,6 +5,10 @@
     "spec/encodings/signal-files.md#invalid-samples",
     "spec/encodings/signal-files.md#layout"
   ],
+  "features": [
+    "format-310",
+    "invalid-samples"
+  ],
   "record": "format310",
   "header": {
     "record_name": "format310",

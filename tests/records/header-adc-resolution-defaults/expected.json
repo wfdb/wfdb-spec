@@ -3,6 +3,9 @@
   "spec": [
     "spec/model/signals.md#adc-resolution"
   ],
+  "features": [
+    "default-values"
+  ],
   "record": "resdefaults",
   "header": {
     "record_name": "resdefaults",

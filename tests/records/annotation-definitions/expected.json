@@ -3,6 +3,9 @@
   "spec": [
     "spec/encodings/annotation-files.md#definitions"
   ],
+  "features": [
+    "annotation-definitions"
+  ],
   "record": "defs",
   "annotator": "atr",
   "time_resolution": 1000.0,

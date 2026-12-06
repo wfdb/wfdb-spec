@@ -140,13 +140,21 @@ stores differences between samples.
 
 ### Checksum
 
-A check on the samples of the signal: the sum of all samples of the
-signal, including any samples before frame 0 given by the
-[skew](#skew), taken modulo 2<sup>16</sup>, as a signed 16-bit integer
-(−32768 to 32767). Samples are summed as integers, as stored in the
-signal file (for format 8, as reconstructed from the differences).
+A check on the samples of the signal: the sum of its first _n_ × _s_
+samples in the signal file, where _n_ is the
+[number of frames](./records.md#number-of-frames) and _s_ is the
+[samples per frame](#samples-per-frame), taken modulo 2<sup>16</sup>,
+as a signed 16-bit integer (−32768 to 32767). Samples are summed as
+integers, as stored in the signal file (for format 8, as reconstructed
+from the differences).
 [Invalid samples](../encodings/signal-files.md#invalid-samples) are
 summed as the value that represents them in the signal file.
+
+The checksum does not depend on the [skew](#skew): it covers the
+samples in the order of the file, so for a signal with a skew of _k_,
+it includes the _k_ samples before frame 0, and not the last _k_
+samples of the signal. This means that a skew can be added to a header
+file without changing the checksum.
 
 When the checksum is given, the
 [number of frames](./records.md#number-of-frames) is known, and the

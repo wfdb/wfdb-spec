@@ -5,6 +5,10 @@
     "spec/encodings/signal-files.md#invalid-samples",
     "spec/encodings/signal-files.md#layout"
   ],
+  "features": [
+    "format-16",
+    "invalid-samples"
+  ],
   "record": "format16",
   "header": {
     "record_name": "format16",

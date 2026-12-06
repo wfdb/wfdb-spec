@@ -1,0 +1,15 @@
+{
+  "description": "Info strings: comment lines after the last signal line, with no whitespace before the #. The last is empty.",
+  "spec": [
+    "spec/encodings/header-files.md#comment-lines"
+  ],
+  "features": [
+    "info-strings"
+  ],
+  "record": "infostrings",
+  "comments": [
+    "first info string",
+    "second info string, with a # in it",
+    ""
+  ]
+}

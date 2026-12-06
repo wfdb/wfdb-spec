@@ -3,6 +3,10 @@
   "spec": [
     "spec/encodings/signal-files.md#format-212"
   ],
+  "features": [
+    "format-212",
+    "invalid-samples"
+  ],
   "record": "format212odd",
   "header": {
     "record_name": "format212odd",

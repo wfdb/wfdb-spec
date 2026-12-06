@@ -7,14 +7,19 @@ Changes to the WFDB specification are listed here. Versions follow
 ## Unreleased
 
 - Rewrote the specification from the WFDB Application Guide and the
-  behaviour of the WFDB Software Package 10.7, in the structure of a
-  data model (records, signals, multi-segment records and annotations)
-  and encodings (header, signal and annotation files), with
-  requirements stated using RFC 2119 key words.
+  behaviour of WFDB C 10.7, in the structure of a data model (records,
+  signals, multi-segment records and annotations) and encodings
+  (header, signal and annotation files), with requirements stated
+  using RFC 2119 key words.
 - Added the annotation data model, the annotation file format, signal
   formats 0, 508, 516 and 524, invalid samples, the `#wfdb` version
   line, and conformance requirements for readers and writers.
 - Added test records, with the values a reader should produce from
   each.
+- Added a report of the features each WFDB implementation supports,
+  based on the test records.
+- Corrected the checksum of a signal with a skew: it covers the first
+  samples of the signal in the signal file, including those before
+  frame 0, as in WFDB C.
 - Added an appendix listing where the specification differs from the
   WFDB Application Guide.

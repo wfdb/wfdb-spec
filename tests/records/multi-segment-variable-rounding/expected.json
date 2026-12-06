@@ -1,0 +1,62 @@
+{
+  "description": "A variable-layout record whose segment converts to the layout segment's ADC gains with a scale of 3/2, so that several samples fall exactly halfway between two integers and are rounded up.",
+  "spec": [
+    "spec/model/multi-segment-records.md#variable-layout"
+  ],
+  "features": [
+    "variable-layout"
+  ],
+  "record": "rounding",
+  "header": {
+    "record_name": "rounding",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 6,
+    "base_time": null,
+    "base_date": null
+  },
+  "segments": [
+    {
+      "record_name": "rounding_layout",
+      "length": 0
+    },
+    {
+      "record_name": "rounding_1",
+      "length": 6
+    }
+  ],
+  "signals": [
+    {
+      "adc_gain": 3.0,
+      "baseline": 0,
+      "units": "mV",
+      "description": "II"
+    },
+    {
+      "adc_gain": 3.0,
+      "baseline": 1,
+      "units": "mV",
+      "description": "V"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      2,
+      -1,
+      5,
+      -4,
+      3,
+      0
+    ],
+    [
+      3,
+      0,
+      -3,
+      4,
+      1,
+      7
+    ]
+  ]
+}

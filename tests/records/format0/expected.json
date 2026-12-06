@@ -3,6 +3,9 @@
   "spec": [
     "spec/encodings/signal-files.md#format-0"
   ],
+  "features": [
+    "format-0"
+  ],
   "record": "format0",
   "header": {
     "record_name": "format0",

@@ -5,6 +5,10 @@
     "spec/encodings/signal-files.md#invalid-samples",
     "spec/encodings/signal-files.md#layout"
   ],
+  "features": [
+    "format-80",
+    "invalid-samples"
+  ],
   "record": "format80",
   "header": {
     "record_name": "format80",

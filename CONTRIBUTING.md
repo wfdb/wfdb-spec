@@ -36,6 +36,10 @@ changing it, write them again with:
 python3 tests/generate.py
 ```
 
+To add a WFDB implementation to
+[IMPLEMENTATIONS.md](./IMPLEMENTATIONS.md), see
+[Adapters](./tests/adapters/README.md).
+
 Links to other sites are checked once a week instead, since other
 sites can be unavailable for short periods. To check them yourself,
 leave out `--offline`.

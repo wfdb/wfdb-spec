@@ -3,6 +3,9 @@
   "spec": [
     "spec/encodings/header-files.md#times-and-dates"
   ],
+  "features": [
+    "base-time-and-date"
+  ],
   "record": "zerodate",
   "header": {
     "record_name": "zerodate",
