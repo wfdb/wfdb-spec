@@ -14,13 +14,11 @@ them, and applies its own defaults when it uses them. These fields are
 left out, so they are not compared. Fields that WFDB Python fills in
 with a value are reported as it gives them.
 
-WFDB Python can convert a variable-layout record only to physical
-units. Its samples are converted back to ADC units with the ADC gains
-and baselines of the layout segment.
+Multi-segment samples are read in digital units, including conversion
+to the layout calibration for variable-layout records.
 """
 
 import json
-import math
 import os
 import sys
 import warnings
@@ -141,15 +139,13 @@ def read_record(path):
         for s in signal_fields(layout)
     ]
     result["comments"] = h.comments
-    r = wfdb.rdrecord(path, m2s=True)
+    r = wfdb.read_record(path, kind="digital", layout="expanded")
     samples = []
-    for i in range(r.n_sig):
-        gain, baseline = layout.adc_gain[i], layout.baseline[i]
+    for values in r.signals.values:
+        data = np.ma.getdata(values)
+        mask = np.ma.getmaskarray(values)
         samples.append(
-            [
-                None if math.isnan(v) else round(v * gain + baseline)
-                for v in r.p_signal[:, i]
-            ]
+            [None if absent else int(v) for v, absent in zip(data, mask)]
         )
     result["samples"] = samples
     return result
