@@ -25,9 +25,8 @@ import os
 import sys
 import warnings
 
+import numpy as np
 import wfdb
-
-UNSUPPORTED = 3
 
 # The value that represents an invalid sample in each format.
 INVALID = {
@@ -108,13 +107,22 @@ def read_record(path):
         formats = [str(f) for f in h.fmt or []]
         if h.n_sig and h.sig_len:
             if "0" in formats:
-                print("format 0 is not supported", file=sys.stderr)
-                sys.exit(UNSUPPORTED)
-            r = wfdb.rdrecord(path, physical=False, smooth_frames=False)
-            result["samples"] = [
-                [None if int(v) == INVALID.get(formats[i]) else int(v) for v in sig]
-                for i, sig in enumerate(r.e_d_signal)
-            ]
+                r = wfdb.read_record(path, kind="digital", layout="expanded")
+                result["samples"] = [
+                    [
+                        None if masked else int(v)
+                        for v, masked in zip(
+                            np.ma.getdata(sig), np.ma.getmaskarray(sig)
+                        )
+                    ]
+                    for sig in r.signals.values
+                ]
+            else:
+                r = wfdb.rdrecord(path, physical=False, smooth_frames=False)
+                result["samples"] = [
+                    [None if int(v) == INVALID.get(formats[i]) else int(v) for v in sig]
+                    for i, sig in enumerate(r.e_d_signal)
+                ]
         return result
 
     result["segments"] = [
