@@ -1,5 +1,5 @@
 /*
- * Print what the WFDB C library reads from a record, as JSON.
+ * Print what WFDB C reads from a record, as JSON.
  *
  * Usage:
  *   dump RECORD            the header fields, info strings and samples

@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   wfdb-c:
-    name: WFDB Software Package (C)
+    name: WFDB C
     runs-on: ubuntu-latest
     env:
       WFDB_VERSION: 10.7.0
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Build the WFDB library
+      - name: Build WFDB C
         run: |
           curl -fsSL "https://github.com/bemoody/wfdb/archive/refs/tags/${WFDB_VERSION}.tar.gz" | tar xz
           cd "wfdb-${WFDB_VERSION}"
@@ -41,7 +41,7 @@ jobs:
             -Wl,-rpath,"$HOME/wfdb/lib" -Wl,-rpath,"$HOME/wfdb/lib64"
       - name: Run the test records
         run: |
-          python3 tests/report.py run --name "WFDB Software Package (C)" \
+          python3 tests/report.py run --name "WFDB C" \
             --version "$WFDB_VERSION" --url https://github.com/bemoody/wfdb \
             --output results/wfdb-c.json \
             -- python3 tests/adapters/wfdb-c/adapter.py ./dump
@@ -51,19 +51,19 @@ jobs:
           path: results/
 
   wfdb-python:
-    name: wfdb-python
+    name: WFDB Python
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install the latest release of wfdb-python
+      - name: Install the latest release of WFDB Python
         run: python3 -m pip install --quiet wfdb
       - name: Run the test records
         run: |
           version=$(python3 -c "import importlib.metadata as m; print(m.version('wfdb'))")
-          python3 tests/report.py run --name wfdb-python --version "$version" \
+          python3 tests/report.py run --name "WFDB Python" --version "$version" \
             --url https://github.com/MIT-LCP/wfdb-python \
             --output results/wfdb-python.json \
             -- python3 tests/adapters/wfdb-python/adapter.py

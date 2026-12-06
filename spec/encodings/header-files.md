@@ -40,11 +40,10 @@ further lines that are not comment lines.
 ## Version Line
 
 The first line of a header file MAY be a version line: `#wfdb`,
-followed by a space and a version of the WFDB Software Package, such
-as `#wfdb 10.7.0`. It states that reading the record needs that
-version of the WFDB Software Package or later. Readers MAY use it to
-report that they might not read the record correctly. In all other
-respects, it is a comment line.
+followed by a space and a version of WFDB C, such as `#wfdb 10.7.0`.
+It states that reading the record needs that version of WFDB C or
+later. Readers MAY use it to report that they might not read the
+record correctly. In all other respects, it is a comment line.
 
 ## Record Line
 
@@ -234,8 +233,8 @@ null 1800
 
 The record `multi` has 3 segments and 2 signals, and is 45000 frames
 long: the sum of its segment lengths. Segments 0 and 2 are the same
-record, `100s`. Segment 1 is a record named `null`, supplied with the
-WFDB Software Package, whose header file starts:
+record, `100s`. Segment 1 is a record named `null`, supplied with WFDB
+C, whose header file starts:
 
 ```txt
 null 2 360 1800

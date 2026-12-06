@@ -6,10 +6,10 @@ of [`expected.json`](../README.md#expected-values).
 [`report.py`](../report.py) runs an adapter on every test case and
 compares its output with the expected values.
 
-| Directory                      | Implementation                                                           |
-| ------------------------------ | ------------------------------------------------------------------------ |
-| [`wfdb-c`](./wfdb-c)           | [WFDB Software Package](https://github.com/bemoody/wfdb) (the C library) |
-| [`wfdb-python`](./wfdb-python) | [wfdb-python](https://github.com/MIT-LCP/wfdb-python)                    |
+| Directory                      | Implementation                                        |
+| ------------------------------ | ----------------------------------------------------- |
+| [`wfdb-c`](./wfdb-c)           | [WFDB C](https://github.com/bemoody/wfdb)             |
+| [`wfdb-python`](./wfdb-python) | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) |
 
 ## Interface
 

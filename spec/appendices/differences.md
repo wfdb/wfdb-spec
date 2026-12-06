@@ -8,34 +8,34 @@ Before this specification, the WFDB format was described by the
 [header(5)](https://physionet.org/physiotools/wag/header-5.htm),
 [signal(5)](https://physionet.org/physiotools/wag/signal-5.htm) and
 [annot(5)](https://physionet.org/physiotools/wag/annot-5.htm)), and by
-the behavior of the WFDB Software Package. This specification is based
-on both. Where they differ from each other, or from records in
-published databases, this specification makes a choice, listed here.
+the behavior of WFDB C (formerly called the WFDB Software Package),
+the C library and tools at <https://github.com/bemoody/wfdb>. This
+specification is based on both. Where they differ from each other, or
+from records in published databases, this specification makes a
+choice, listed here.
 
 ## Records
 
 - **Hyphens in record names.** The Application Guide allows letters,
   digits and underscores. Published databases also use hyphens (for
   example, the MIMIC-III Waveform Database Matched Subset, whose
-  records have names such as `p000878-2137-10-26-16-57`), and the WFDB
-  Software Package reads them. This specification allows hyphens,
-  except as the first character, which command-line tools would read
-  as an option.
-- **Base time.** The Application Guide gives the form `HH:MM:SS`. The
-  WFDB Software Package also reads fractional seconds, to a resolution
-  of one millisecond, and the forms `MM:SS` and `SS`, and published
-  records use them. This specification allows fractional seconds, and
-  recommends that readers accept the shorter forms.
+  records have names such as `p000878-2137-10-26-16-57`), and WFDB C
+  reads them. This specification allows hyphens, except as the first
+  character, which command-line tools would read as an option.
+- **Base time.** The Application Guide gives the form `HH:MM:SS`. WFDB
+  C also reads fractional seconds, to a resolution of one millisecond,
+  and the forms `MM:SS` and `SS`, and published records use them. This
+  specification allows fractional seconds, and recommends that readers
+  accept the shorter forms.
 - **Base time not given.** The Application Guide says that software
   assumes midnight when the base time is not given. This specification
   treats it as unknown, so that readers do not report a start time
   that was never recorded.
-- **Midnight.** Version 10.7.0 of the WFDB Software Package cannot
-  open a record whose base time is midnight unless it also has a valid
-  base date, so it rejects headers such as the Application Guide's
-  example for record 100, which gives `0:0:0 0/0/0`. This
-  specification reads such a base time as midnight, and the date as
-  not given.
+- **Midnight.** Version 10.7.0 of WFDB C cannot open a record whose
+  base time is midnight unless it also has a valid base date, so it
+  rejects headers such as the Application Guide's example for record
+  100, which gives `0:0:0 0/0/0`. This specification reads such a base
+  time as midnight, and the date as not given.
 - **Number of frames.** The Application Guide calls this field the
   "number of samples per signal". It counts frames, which differs from
   the number of samples of a signal with more than one sample per
@@ -49,52 +49,50 @@ published databases, this specification makes a choice, listed here.
   specification requires signal files to be in the same directory as
   the header file.
 - **Default ADC resolution.** The Application Guide gives 12 bits for
-  amplitude formats and 10 bits for difference formats. The WFDB
-  Software Package uses a value that depends on the format (for
-  example, 12 bits for format 8), and this specification follows it.
-- **ADC resolution of 0.** The WFDB Software Package keeps an ADC
-  resolution of 0 written in a header file. Since 0 is not a valid
-  resolution, this specification treats it as not given, and uses the
-  default.
-- **Format 0.** Up to version 10.3.16, the WFDB Software Package read
-  the samples of format 0 signals as the ADC zero, and the `null`
-  record supplied with it still describes them as zero. Since version
-  10.3.17, it reads them as invalid samples, and this specification
-  follows it.
+  amplitude formats and 10 bits for difference formats. WFDB C uses a
+  value that depends on the format (for example, 12 bits for format
+  8), and this specification follows it.
+- **ADC resolution of 0.** WFDB C keeps an ADC resolution of 0 written
+  in a header file. Since 0 is not a valid resolution, this
+  specification treats it as not given, and uses the default.
+- **Format 0.** Up to version 10.3.16, WFDB C read the samples of
+  format 0 signals as the ADC zero, and the `null` record supplied
+  with it still describes them as zero. Since version 10.3.17, it
+  reads them as invalid samples, and this specification follows it.
 - **Invalid samples.** The Application Guide does not describe how
-  invalid samples are stored. This specification follows the WFDB
-  Software Package, which uses the smallest value of each format.
+  invalid samples are stored. This specification follows WFDB C, which
+  uses the smallest value of each format.
 - **Description length.** The Application Guide limits the file name
-  and description together to 80 characters. The WFDB Software Package
-  does not enforce this, so this specification recommends it for
-  compatibility, rather than requiring it.
+  and description together to 80 characters. WFDB C does not enforce
+  this, so this specification recommends it for compatibility, rather
+  than requiring it.
 - **Fixed-layout segments.** The Application Guide says that
   corresponding signals in the segments of a fixed-layout record
-  match, but that the WFDB Software Package does not enforce it. This
-  specification recommends it.
-- **Descriptions.** The WFDB Software Package keeps whitespace at the
-  end of a description, and gives a signal with no description the
-  description "record _name_, signal _n_". This specification removes
-  whitespace at the start and end, and treats a signal with no
-  description as having none.
+  match, but that WFDB C does not enforce it. This specification
+  recommends it.
+- **Descriptions.** WFDB C keeps whitespace at the end of a
+  description, and gives a signal with no description the description
+  "record _name_, signal _n_". This specification removes whitespace
+  at the start and end, and treats a signal with no description as
+  having none.
 
 ## Header Files
 
 - **Text encoding.** The Application Guide describes header files as
   ASCII. This specification allows UTF-8, and recommends ASCII.
 - **Line length.** The Application Guide limits lines to 255
-  characters. Version 10.7.0 of the WFDB Software Package removed the
-  limit. This specification has no limit, and recommends 255 bytes for
+  characters. Version 10.7.0 of WFDB C removed the limit. This
+  specification has no limit, and recommends 255 bytes for
   compatibility.
 - **Version line.** The `#wfdb` version line, read since version
-  10.4.0 of the WFDB Software Package, is not described in the
-  Application Guide. This specification describes it.
+  10.4.0 of WFDB C, is not described in the Application Guide. This
+  specification describes it.
 - **Info strings.** The Application Guide describes info strings as
-  the comment lines after the last signal line. The WFDB Software
-  Package also returns comment lines between the record line and the
-  signal lines, and comments from a separate file named
-  `<record name>.info`. This specification follows the Application
-  Guide, and does not include `.info` files.
+  the comment lines after the last signal line. WFDB C also returns
+  comment lines between the record line and the signal lines, and
+  comments from a separate file named `<record name>.info`. This
+  specification follows the Application Guide, and does not include
+  `.info` files.
 
 ## Annotation Files
 
@@ -103,10 +101,10 @@ published databases, this specification makes a choice, listed here.
   part of this specification.
 - **Definitions.** The Application Guide does not describe the
   definitions at the start of an annotation file: custom annotation
-  types, and the time resolution (read since version 10.4.5 of the
-  WFDB Software Package). This specification describes them.
-- **Comment annotations at time 0.** The WFDB Software Package treats
-  every comment annotation at time 0 with a subtype of 0 at the start
-  of a file as a definition, and does not return it as an annotation,
-  even if its text is not a definition. This specification treats only
-  those whose text starts with `#` or a type number as definitions.
+  types, and the time resolution (read since version 10.4.5 of WFDB
+  C). This specification describes them.
+- **Comment annotations at time 0.** WFDB C treats every comment
+  annotation at time 0 with a subtype of 0 at the start of a file as a
+  definition, and does not return it as an annotation, even if its
+  text is not a definition. This specification treats only those whose
+  text starts with `#` or a type number as definitions.

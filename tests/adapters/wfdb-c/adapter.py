@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adapter for the WFDB Software Package (the WFDB C library).
+"""Adapter for WFDB C.
 
 Usage:
 
@@ -9,7 +9,7 @@ Usage:
 DUMP is the program compiled from dump.c. This adapter runs it, and
 converts what it prints to the form described in tests/adapters/README.md.
 
-The C library represents some values differently from the
+WFDB C represents some values differently from the
 specification, and these are converted:
 
 - An uncalibrated signal has an ADC gain of 0, reported as null.
@@ -58,7 +58,7 @@ def main():
         text=True,
     )
     if proc.returncode != 0:
-        fail(proc.stderr.strip() or "the WFDB library could not read the record")
+        fail(proc.stderr.strip() or "WFDB C could not read the record")
     if "checksum" in proc.stderr:
         fail(proc.stderr.strip())
     got = json.loads(proc.stdout)

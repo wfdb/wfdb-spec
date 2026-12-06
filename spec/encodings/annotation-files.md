@@ -7,9 +7,8 @@ one annotator for one record. It is named
 `<record name>.<annotator name>`, such as `100.atr`, and is in the
 same directory as the record's header file.
 
-This section describes the annotation file format that the WFDB
-Software Package calls "MIT format". It is binary, and is read the
-same way on any computer.
+This section describes the annotation file format that WFDB C calls
+"MIT format". It is binary, and is read the same way on any computer.
 
 ## Words
 

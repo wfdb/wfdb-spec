@@ -19,36 +19,36 @@ Some differences are deliberate choices of the specification, listed
 in
 [Differences from the WFDB Application Guide](./spec/appendices/differences.md).
 
-| Feature                                                                                         | [WFDB Software Package (C)](https://github.com/bemoody/wfdb) 10.7.0 | [wfdb-python](https://github.com/MIT-LCP/wfdb-python) 6.1.0 |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [Header file syntax](./spec/encodings/header-files.md#structure)                                | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Values of fields not given](./spec/model/signals.md#signal-fields)                             | ⚠️ Partly                                                           | ⚠️ Partly                                                   |
-| [Counter frequency and base counter value](./spec/model/records.md#record-fields)               | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Base time and date](./spec/encodings/header-files.md#times-and-dates)                          | ⚠️ Partly                                                           | ✅ Yes                                                      |
-| [Info strings](./spec/encodings/header-files.md#comment-lines)                                  | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Signal descriptions](./spec/model/signals.md#description)                                      | ❌ Differs                                                          | ✅ Yes                                                      |
-| [Format 0](./spec/encodings/signal-files.md#format-0)                                           | ✅ Yes                                                              | ➖ No                                                       |
-| [Format 8](./spec/encodings/signal-files.md#format-8)                                           | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 16](./spec/encodings/signal-files.md#format-16)                                         | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 24](./spec/encodings/signal-files.md#format-24)                                         | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 32](./spec/encodings/signal-files.md#format-32)                                         | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 61](./spec/encodings/signal-files.md#format-61)                                         | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 80](./spec/encodings/signal-files.md#format-80)                                         | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 160](./spec/encodings/signal-files.md#format-160)                                       | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 212](./spec/encodings/signal-files.md#format-212)                                       | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 310](./spec/encodings/signal-files.md#format-310)                                       | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Format 311](./spec/encodings/signal-files.md#format-311)                                       | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Invalid samples](./spec/encodings/signal-files.md#invalid-samples)                             | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Multiple samples per frame](./spec/model/signals.md#samples-per-frame)                         | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Skew](./spec/model/signals.md#skew)                                                            | ✅ Yes                                                              | ❌ Differs                                                  |
-| [Byte offset](./spec/model/signals.md#byte-offset)                                              | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Multi-segment records, fixed layout](./spec/model/multi-segment-records.md#fixed-layout)       | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Null segments](./spec/model/multi-segment-records.md#null-segments)                            | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Annotation files](./spec/encodings/annotation-files.md)                                        | ✅ Yes                                                              | ✅ Yes                                                      |
-| [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                                              | ❌ Differs                                                  |
+| Feature                                                                                         | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.1.0 |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
+| [Header file syntax](./spec/encodings/header-files.md#structure)                                | ✅ Yes                                           | ✅ Yes                                                      |
+| [Values of fields not given](./spec/model/signals.md#signal-fields)                             | ⚠️ Partly                                        | ⚠️ Partly                                                   |
+| [Counter frequency and base counter value](./spec/model/records.md#record-fields)               | ✅ Yes                                           | ✅ Yes                                                      |
+| [Base time and date](./spec/encodings/header-files.md#times-and-dates)                          | ⚠️ Partly                                        | ✅ Yes                                                      |
+| [Info strings](./spec/encodings/header-files.md#comment-lines)                                  | ✅ Yes                                           | ✅ Yes                                                      |
+| [Signal descriptions](./spec/model/signals.md#description)                                      | ❌ Differs                                       | ✅ Yes                                                      |
+| [Format 0](./spec/encodings/signal-files.md#format-0)                                           | ✅ Yes                                           | ➖ No                                                       |
+| [Format 8](./spec/encodings/signal-files.md#format-8)                                           | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 16](./spec/encodings/signal-files.md#format-16)                                         | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 24](./spec/encodings/signal-files.md#format-24)                                         | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 32](./spec/encodings/signal-files.md#format-32)                                         | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 61](./spec/encodings/signal-files.md#format-61)                                         | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 80](./spec/encodings/signal-files.md#format-80)                                         | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 160](./spec/encodings/signal-files.md#format-160)                                       | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 212](./spec/encodings/signal-files.md#format-212)                                       | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 310](./spec/encodings/signal-files.md#format-310)                                       | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 311](./spec/encodings/signal-files.md#format-311)                                       | ✅ Yes                                           | ✅ Yes                                                      |
+| [Invalid samples](./spec/encodings/signal-files.md#invalid-samples)                             | ✅ Yes                                           | ✅ Yes                                                      |
+| [Multiple samples per frame](./spec/model/signals.md#samples-per-frame)                         | ✅ Yes                                           | ✅ Yes                                                      |
+| [Skew](./spec/model/signals.md#skew)                                                            | ✅ Yes                                           | ❌ Differs                                                  |
+| [Byte offset](./spec/model/signals.md#byte-offset)                                              | ✅ Yes                                           | ✅ Yes                                                      |
+| [Multi-segment records, fixed layout](./spec/model/multi-segment-records.md#fixed-layout)       | ✅ Yes                                           | ✅ Yes                                                      |
+| [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                           | ✅ Yes                                                      |
+| [Null segments](./spec/model/multi-segment-records.md#null-segments)                            | ✅ Yes                                           | ✅ Yes                                                      |
+| [Annotation files](./spec/encodings/annotation-files.md)                                        | ✅ Yes                                           | ✅ Yes                                                      |
+| [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                           | ❌ Differs                                                  |
 
-## WFDB Software Package (C) 10.7.0
+## WFDB C 10.7.0
 
 Tested on 2026-12-05.
 
@@ -63,7 +63,7 @@ Test cases that did not give the expected values:
 - [`header-zero-date`](./tests/records/header-zero-date) (failed)
   - `setbasetime: incorrect time format, '0:0:0 0/0/0'`
 
-## wfdb-python 6.1.0
+## WFDB Python 6.1.0
 
 Tested on 2026-12-05.
 

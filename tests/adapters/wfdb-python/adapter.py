@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Adapter for wfdb-python.
+"""Adapter for WFDB Python.
 
 Usage:
 
     adapter.py record DIRECTORY RECORD
     adapter.py annotations DIRECTORY RECORD ANNOTATOR
 
-Prints what wfdb-python reads, in the form described in
+Prints what WFDB Python reads, in the form described in
 tests/adapters/README.md.
 
-wfdb-python leaves some fields as None when a header file does not give
+WFDB Python leaves some fields as None when a header file does not give
 them, and applies its own defaults when it uses them. These fields are
-left out, so they are not compared. Fields that wfdb-python fills in
+left out, so they are not compared. Fields that WFDB Python fills in
 with a value are reported as it gives them.
 
-wfdb-python can convert a variable-layout record only to physical
+WFDB Python can convert a variable-layout record only to physical
 units. Its samples are converted back to ADC units with the ADC gains
 and baselines of the layout segment.
 """
@@ -170,7 +170,7 @@ def read_annotations(path, annotator):
         )
     ]
     result = {"custom_types": custom, "annotations": annotations}
-    # wfdb-python gives the record's sampling frequency when the file does
+    # WFDB Python gives the record's sampling frequency when the file does
     # not give a time resolution, so only a different value is reported.
     if a.fs is not None and a.fs != h.fs:
         result["time_resolution"] = value(a.fs)
