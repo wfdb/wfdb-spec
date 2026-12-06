@@ -76,7 +76,9 @@ When reading a variable-layout record, readers:
   segment by their [description](./signals.md#description), which
   therefore SHOULD be unique within each segment,
 - convert the samples of each signal to the ADC gain and baseline
-  given in the layout segment, rounding to the nearest integer, and
+  given in the layout segment, rounding to the nearest integer, with
+  values exactly halfway between two integers rounded up (towards
+  positive infinity), and
 - return
   [invalid samples](../encodings/signal-files.md#invalid-samples) for
   any signal of the layout segment that a segment does not have.

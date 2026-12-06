@@ -23,6 +23,7 @@ import shutil
 import struct
 import sys
 import tempfile
+from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -951,6 +952,70 @@ def multi_segment_variable():
     }
 
 
+
+def to_layout(value, gain, baseline, layout_gain, layout_baseline):
+    """Convert a segment sample to the layout segment's ADC gain and baseline.
+
+    The exact value is rounded to the nearest integer, with values halfway
+    between two integers rounded up (towards positive infinity).
+    """
+    exact = (value - baseline) * Fraction(layout_gain) / Fraction(gain)
+    return (exact + layout_baseline + Fraction(1, 2)).__floor__()
+
+
+@case
+def multi_segment_variable_rounding():
+    layout = header(
+        [
+            "rounding_layout 2 250 0",
+            "~ 0 3(0)/mV 12 0 0 0 0 II",
+            "~ 0 3(1)/mV 12 0 0 0 0 V",
+        ]
+    )
+    # A scale of 3 / 2 puts odd samples exactly halfway between two
+    # integers, both above and below zero. Signal V also has different
+    # baselines in the segment and the layout segment.
+    ii = [1, -1, 3, -3, 2, 0]
+    v = [0, -2, -4, 1, -1, 3]
+    files, _ = segment_record(
+        "rounding_1",
+        16,
+        [ii, v],
+        ["II", "V"],
+        gains=[2.0, 2.0],
+        baselines=[0, -1],
+    )
+    top = header(["rounding/2 2 250 6", "rounding_layout 0", "rounding_1 6"])
+    return {
+        "description": "A variable-layout record whose segment converts to the "
+        "layout segment's ADC gains with a scale of 3/2, so that several "
+        "samples fall exactly halfway between two integers and are rounded "
+        "up.",
+        "spec": ["spec/model/multi-segment-records.md#variable-layout"],
+        "files": {
+            "rounding.hea": top,
+            "rounding_layout.hea": layout,
+            **files,
+        },
+        "expected": {
+            "record": "rounding",
+            "header": record_fields("rounding", frames=6),
+            "segments": [
+                {"record_name": "rounding_layout", "length": 0},
+                {"record_name": "rounding_1", "length": 6},
+            ],
+            "signals": [
+                {"adc_gain": 3.0, "baseline": 0, "units": "mV", "description": "II"},
+                {"adc_gain": 3.0, "baseline": 1, "units": "mV", "description": "V"},
+            ],
+            "comments": [],
+            "samples": [
+                [to_layout(x, 2, 0, 3, 0) for x in ii],
+                [to_layout(x, 2, -1, 3, 1) for x in v],
+            ],
+        },
+    }
+
 # --- Annotation cases ---------------------------------------------------
 
 
@@ -1173,6 +1238,7 @@ CASE_FEATURES = {
     "byte-offset": ["byte-offset"],
     "multi-segment-fixed": ["fixed-layout"],
     "multi-segment-variable": ["variable-layout", "null-segments"],
+    "multi-segment-variable-rounding": ["variable-layout"],
     "annotations": ["annotations"],
     "annotation-definitions": ["annotation-definitions"],
 }
