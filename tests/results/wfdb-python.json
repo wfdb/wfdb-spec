@@ -274,6 +274,17 @@
       "messages": []
     },
     {
+      "case": "multi-segment-variable-rounding",
+      "features": [
+        "variable-layout"
+      ],
+      "status": "differs",
+      "messages": [
+        "samples[0]: expected [2, -1, 5, -4, 3, 0], got [2, -2, 4, -4, 3, 0]",
+        "samples[1]: expected [3, 0, -3, 4, 1, 7], got [2, 0, -4, 4, 1, 7]"
+      ]
+    },
+    {
       "case": "samples-per-frame",
       "features": [
         "samples-per-frame"

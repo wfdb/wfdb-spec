@@ -271,6 +271,14 @@
       "messages": []
     },
     {
+      "case": "multi-segment-variable-rounding",
+      "features": [
+        "variable-layout"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
       "case": "samples-per-frame",
       "features": [
         "samples-per-frame"

@@ -43,7 +43,7 @@ in
 | [Skew](./spec/model/signals.md#skew)                                                            | ✅ Yes                                           | ❌ Differs                                                  |
 | [Byte offset](./spec/model/signals.md#byte-offset)                                              | ✅ Yes                                           | ✅ Yes                                                      |
 | [Multi-segment records, fixed layout](./spec/model/multi-segment-records.md#fixed-layout)       | ✅ Yes                                           | ✅ Yes                                                      |
-| [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                           | ✅ Yes                                                      |
+| [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                           | ⚠️ Partly                                                   |
 | [Null segments](./spec/model/multi-segment-records.md#null-segments)                            | ✅ Yes                                           | ✅ Yes                                                      |
 | [Annotation files](./spec/encodings/annotation-files.md)                                        | ✅ Yes                                           | ✅ Yes                                                      |
 | [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                           | ❌ Differs                                                  |
@@ -81,5 +81,9 @@ Test cases that did not give the expected values:
 - [`header-signal-defaults`](./tests/records/header-signal-defaults)
   (differs)
   - `signals[0].adc_gain: expected null, got 200.0`
+- [`multi-segment-variable-rounding`](./tests/records/multi-segment-variable-rounding)
+  (differs)
+  - `samples[0]: expected [2, -1, 5, -4, 3, 0], got [2, -2, 4, -4, 3, 0]`
+  - `samples[1]: expected [3, 0, -3, 4, 1, 7], got [2, 0, -4, 4, 1, 7]`
 - [`skew`](./tests/records/skew) (differs)
   - `samples[1]: expected [10, 20, 30, 40], got [10, 20, null, null]`
