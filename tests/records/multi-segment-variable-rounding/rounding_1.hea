@@ -1,0 +1,3 @@
+rounding_1 2 250 6
+rounding_1.dat 16 2(0)/mV 12 0 1 2 0 II
+rounding_1.dat 16 2(-1)/mV 12 0 0 -3 0 V

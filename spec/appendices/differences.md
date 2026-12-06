@@ -61,6 +61,14 @@ published databases, this specification makes a choice, listed here.
   record supplied with it still describes them as zero. Since version
   10.3.17, it reads them as invalid samples, and this specification
   follows it.
+- **Format 8 reads that start after frame 0.** Each format 8 sample is
+  the initial value plus every difference before it, so this
+  specification defines the samples of a signal independently of where
+  a reader starts. When the WFDB Software Package starts reading
+  partway through a record, as `rdsamp -f` does, it skips the earlier
+  differences without adding them, and its samples start from the
+  initial value instead. Readers that start partway through a format 8
+  signal therefore need to add the differences that come before.
 - **Invalid samples.** The Application Guide does not describe how
   invalid samples are stored. This specification follows the WFDB
   Software Package, which uses the smallest value of each format.

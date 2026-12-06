@@ -79,7 +79,9 @@ Other details:
   the ends of files in formats 212, 310 and 311. Also samples per
   frame, skew and byte offsets.
 - **Multi-segment records:** fixed and variable layouts, including a
-  null segment and a segment that lacks a signal.
+  null segment, a segment that lacks a signal, and conversion to the
+  layout segment's ADC gains where samples fall exactly halfway
+  between two integers.
 - **Annotation files:** SKIP words forward and back, subtypes,
   channels and numbers, auxiliary information, a time resolution, and
   custom types.
