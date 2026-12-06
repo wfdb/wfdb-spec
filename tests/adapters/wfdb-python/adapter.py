@@ -103,6 +103,10 @@ def read_record(path):
 
     if not isinstance(h, wfdb.MultiRecord):
         result["signals"] = signal_fields(h)
+        modern = wfdb.read_header(path)
+        for reported, signal in zip(result["signals"], modern.signals, strict=True):
+            reported["adc_gain"] = signal.adc_gain
+            reported["adc_resolution"] = signal.adc_res
         result["comments"] = h.comments
         formats = [str(f) for f in h.fmt or []]
         if h.n_sig and h.sig_len:
