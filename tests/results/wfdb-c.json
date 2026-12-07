@@ -183,6 +183,14 @@
       "messages": []
     },
     {
+      "case": "header-info-strings",
+      "features": [
+        "info-strings"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
       "case": "header-name-whitespace",
       "features": [
         "signal-names"
@@ -191,14 +199,6 @@
       "messages": [
         "signals[0].name: expected \"ends with a space\", got \"ends with a space \""
       ]
-    },
-    {
-      "case": "header-info-strings",
-      "features": [
-        "info-strings"
-      ],
-      "status": "pass",
-      "messages": []
     },
     {
       "case": "header-partial-signal-fields",

@@ -183,17 +183,17 @@
       "messages": []
     },
     {
-      "case": "header-name-whitespace",
+      "case": "header-info-strings",
       "features": [
-        "signal-names"
+        "info-strings"
       ],
       "status": "pass",
       "messages": []
     },
     {
-      "case": "header-info-strings",
+      "case": "header-name-whitespace",
       "features": [
-        "info-strings"
+        "signal-names"
       ],
       "status": "pass",
       "messages": []
