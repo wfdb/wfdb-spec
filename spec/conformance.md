@@ -21,6 +21,9 @@ A conforming reader:
   specification that it supports. For example, a reader that does not
   support FLAC formats MUST report that it cannot read a format 516
   signal, rather than return incorrect samples.
+- MUST read header files in both encodings: the
+  [classic encoding](./encodings/header-files.md) and
+  [JSON](./encodings/header-files-json.md).
 - MUST apply the values of fields that are not given, as listed in the
   [data model](./README.md#contents).
 - MUST treat the
@@ -38,6 +41,10 @@ A conforming reader:
 A conforming writer:
 
 - MUST write conforming records and annotation files.
+- MAY write header files in either encoding. Readers that follow
+  earlier versions of this specification, including WFDB C 10.7, read
+  only the classic encoding, so writers SHOULD write classic header
+  files unless JSON is requested.
 - MUST end every annotation file with an
   [end of file word](./encodings/annotation-files.md#annotations).
 - SHOULD follow every recommendation (SHOULD) of the encodings, so
