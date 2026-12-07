@@ -4,9 +4,9 @@ Thank you for helping to improve the WFDB specification. Please use
 [discussions](https://github.com/wfdb/wfdb-spec/discussions) for
 questions and new ideas, and
 [issues](https://github.com/wfdb/wfdb-spec/issues) for specific
-problems and accepted proposals. The process for reviewing and
-releasing changes to the specification is being discussed in
-[#27](https://github.com/wfdb/wfdb-spec/issues/27).
+problems and accepted proposals. [GOVERNANCE.md](./GOVERNANCE.md)
+describes how changes are reviewed and released, and what each kind of
+change needs.
 
 ## Checks
 

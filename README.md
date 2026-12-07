@@ -27,10 +27,17 @@ are NOT part of the WFDB specification, despite being frequently
 referred to as "WFDB compatible." This term should also NOT be further
 used.
 
-> Currently, the WFDB specifications are mostly located in the WFDB
-> [Programmer's](https://physionet.org/physiotools/wpg/)/[Application](https://physionet.org/physiotools/wag/wag.htm)
-> guides. We are working to migrate the documentation to this
-> repository in order to separate the spec from the implementation.
+This specification is the reference for the WFDB format. WFDB C, WFDB
+Python and other software implement it, and where they differ from it,
+the specification decides. It replaces the descriptions of the format
+in the WFDB [Programmer's](https://physionet.org/physiotools/wpg/) and
+[Application](https://physionet.org/physiotools/wag/wag.htm) guides.
+Where it differs from them, the reasons are listed in
+[Differences from the WFDB Application Guide](./spec/appendices/differences.md).
+
+The specification has its own version number. Changes are listed in
+[CHANGELOG.md](./CHANGELOG.md), and [GOVERNANCE.md](./GOVERNANCE.md)
+describes how it is maintained, changed and released.
 
 ## Test Records
 
