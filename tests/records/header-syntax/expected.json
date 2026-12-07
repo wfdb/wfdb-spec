@@ -1,5 +1,5 @@
 {
-  "description": "Line endings with carriage returns, tabs, repeated whitespace, empty lines, a version line, comment lines in several places, and descriptions with spaces in them. Readers may return the comments or not, so they are not compared.",
+  "description": "Line endings with carriage returns, tabs, repeated whitespace, empty lines, a version line, comment lines in several places, and signal names with spaces in them. Readers may return the comments or not, so they are not compared.",
   "spec": [
     "spec/encodings/header-files.md#text",
     "spec/encodings/header-files.md#structure",
@@ -34,7 +34,7 @@
       "initial_value": 1,
       "checksum": 6,
       "block_size": 0,
-      "description": "first signal"
+      "name": "first signal"
     },
     {
       "file_name": "syntax.dat",
@@ -50,7 +50,7 @@
       "initial_value": -1,
       "checksum": -6,
       "block_size": 0,
-      "description": "second  signal"
+      "name": "second  signal"
     }
   ],
   "samples": [

@@ -31,7 +31,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_16.dat",
@@ -47,7 +47,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_24.dat",
@@ -63,7 +63,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_32.dat",
@@ -79,7 +79,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_61.dat",
@@ -95,7 +95,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_80.dat",
@@ -111,7 +111,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_160.dat",
@@ -127,7 +127,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_212.dat",
@@ -143,7 +143,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_310.dat",
@@ -159,7 +159,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     },
     {
       "file_name": "resdefaults_311.dat",
@@ -175,7 +175,7 @@
       "initial_value": 0,
       "checksum": null,
       "block_size": 0,
-      "description": null
+      "name": null
     }
   ],
   "comments": []

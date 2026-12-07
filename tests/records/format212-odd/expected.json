@@ -32,7 +32,7 @@
       "initial_value": 1,
       "checksum": 6,
       "block_size": 0,
-      "description": "signal 0"
+      "name": "signal 0"
     },
     {
       "file_name": "format212odd.dat",
@@ -48,7 +48,7 @@
       "initial_value": -1,
       "checksum": -6,
       "block_size": 0,
-      "description": "signal 1"
+      "name": "signal 1"
     },
     {
       "file_name": "format212odd.dat",
@@ -64,7 +64,7 @@
       "initial_value": 2047,
       "checksum": -2048,
       "block_size": 0,
-      "description": "signal 2"
+      "name": "signal 2"
     }
   ],
   "comments": [],

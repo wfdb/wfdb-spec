@@ -70,19 +70,20 @@ choice, listed here.
 - **Invalid samples.** The Application Guide does not describe how
   invalid samples are stored. This specification follows WFDB C, which
   uses the smallest value of each format.
-- **Description length.** The Application Guide limits the file name
-  and description together to 80 characters. WFDB C does not enforce
-  this, so this specification recommends it for compatibility, rather
-  than requiring it.
+- **Name length.** The Application Guide limits the file name and
+  signal description (here called the signal's name) together to 80
+  characters. WFDB C does not enforce this, so this specification
+  recommends it for compatibility, rather than requiring it.
 - **Fixed-layout segments.** The Application Guide says that
   corresponding signals in the segments of a fixed-layout record
   match, but that WFDB C does not enforce it. This specification
   recommends it.
-- **Descriptions.** WFDB C keeps whitespace at the end of a
-  description, and gives a signal with no description the description
-  "record _name_, signal _n_". This specification removes whitespace
-  at the start and end, and treats a signal with no description as
-  having none.
+- **Signal names.** The Application Guide calls this field the signal
+  description. This specification calls it the signal's name, since
+  readers use it to identify signals. WFDB C keeps whitespace at the
+  end of a name, and gives a signal with no name the name "record
+  _name_, signal _n_". This specification removes whitespace at the
+  start and end, and treats a signal with no name as having none.
 
 ## Header Files
 

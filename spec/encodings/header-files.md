@@ -85,33 +85,33 @@ Each signal line describes one [signal](../model/signals.md), starting
 with signal 0. It has the form:
 
 ```txt
-FILE FORMAT[xSPF][:SKEW][+OFFSET] [GAIN[(BASELINE)][/UNITS] [RES [ZERO [INIT [CHECKSUM [BLOCK [DESCRIPTION]]]]]]]
+FILE FORMAT[xSPF][:SKEW][+OFFSET] [GAIN[(BASELINE)][/UNITS] [RES [ZERO [INIT [CHECKSUM [BLOCK [NAME]]]]]]]
 ```
 
-| Part          | Field                                                      | Form                |
-| ------------- | ---------------------------------------------------------- | ------------------- |
-| `FILE`        | [File name](../model/signals.md#file-name)                 | Text                |
-| `FORMAT`      | [Format](../model/signals.md#format)                       | Integer             |
-| `SPF`         | [Samples per frame](../model/signals.md#samples-per-frame) | Integer, at least 1 |
-| `SKEW`        | [Skew](../model/signals.md#skew)                           | Integer, at least 0 |
-| `OFFSET`      | [Byte offset](../model/signals.md#byte-offset)             | Integer, at least 0 |
-| `GAIN`        | [ADC gain](../model/signals.md#adc-gain)                   | [Number](#numbers)  |
-| `BASELINE`    | [Baseline](../model/signals.md#baseline)                   | Integer             |
-| `UNITS`       | [Units](../model/signals.md#units)                         | Text                |
-| `RES`         | [ADC resolution](../model/signals.md#adc-resolution)       | Integer, at least 0 |
-| `ZERO`        | [ADC zero](../model/signals.md#adc-zero)                   | Integer             |
-| `INIT`        | [Initial value](../model/signals.md#initial-value)         | Integer             |
-| `CHECKSUM`    | [Checksum](../model/signals.md#checksum)                   | Integer             |
-| `BLOCK`       | [Block size](../model/signals.md#block-size)               | Integer             |
-| `DESCRIPTION` | [Description](../model/signals.md#description)             | Text                |
+| Part       | Field                                                      | Form                |
+| ---------- | ---------------------------------------------------------- | ------------------- |
+| `FILE`     | [File name](../model/signals.md#file-name)                 | Text                |
+| `FORMAT`   | [Format](../model/signals.md#format)                       | Integer             |
+| `SPF`      | [Samples per frame](../model/signals.md#samples-per-frame) | Integer, at least 1 |
+| `SKEW`     | [Skew](../model/signals.md#skew)                           | Integer, at least 0 |
+| `OFFSET`   | [Byte offset](../model/signals.md#byte-offset)             | Integer, at least 0 |
+| `GAIN`     | [ADC gain](../model/signals.md#adc-gain)                   | [Number](#numbers)  |
+| `BASELINE` | [Baseline](../model/signals.md#baseline)                   | Integer             |
+| `UNITS`    | [Units](../model/signals.md#units)                         | Text                |
+| `RES`      | [ADC resolution](../model/signals.md#adc-resolution)       | Integer, at least 0 |
+| `ZERO`     | [ADC zero](../model/signals.md#adc-zero)                   | Integer             |
+| `INIT`     | [Initial value](../model/signals.md#initial-value)         | Integer             |
+| `CHECKSUM` | [Checksum](../model/signals.md#checksum)                   | Integer             |
+| `BLOCK`    | [Block size](../model/signals.md#block-size)               | Integer             |
+| `NAME`     | [Name](../model/signals.md#name)                           | Text                |
 
 `SPF`, `SKEW` and `OFFSET` follow the format with no whitespace, after
 `x`, `:` and `+`. `BASELINE` follows the gain in parentheses, and
 `UNITS` follows the gain (or the baseline, if present) after a `/`,
 with no whitespace.
 
-`DESCRIPTION` is the rest of the line after the block size, and can
-contain spaces.
+`NAME` is the rest of the line after the block size, and can contain
+spaces.
 
 Some values mean that a field is not given:
 
@@ -126,7 +126,7 @@ For signals that have no signal file, such as those in
 [format 0](./signal-files.md#format-0), writers SHOULD write `~` as
 the file name.
 
-For compatibility with older readers, the file name and description
+For compatibility with older readers, the file name and signal name
 together SHOULD be at most 80 characters long.
 
 ## Segment Lines
@@ -200,7 +200,7 @@ millivolt (the units are not given, so they are millivolts), an ADC
 resolution of 11 bits and an ADC zero of 1024. The baseline is not
 given, so it is equal to the ADC zero. The initial values are 995 and
 1011, the checksums are -22131 and 20052, and the block sizes are 0.
-The descriptions are `MLII` and `V5`. The last two lines are info
+The signal names are `MLII` and `V5`. The last two lines are info
 strings.
 
 The record line gives a base time of `0:0:0` and a base date of
@@ -217,7 +217,7 @@ d1.7001 8 100 10 0 -69 15626 0 ECG signal 1
 ```
 
 This is record 7001 of the AHA Database. Each signal is stored in its
-own file, in format 8 (first differences). The descriptions contain
+own file, in format 8 (first differences). The signal names contain
 spaces. In the version of this example in the WFDB Application Guide,
 the file names include directories, which this specification does not
 allow.
@@ -269,4 +269,4 @@ example-01_layout 2 125 0
 ```
 
 The signals of segments `example-01_0001` and `example-01_0002` are
-matched to `II` and `ABP` by their descriptions.
+matched to `II` and `ABP` by their names.

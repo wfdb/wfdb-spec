@@ -173,7 +173,7 @@ def signal(
     init=None,
     cksum=None,
     block=0,
-    desc=None,
+    name=None,
 ):
     """Return a signal line and the expected fields of the signal.
 
@@ -197,8 +197,8 @@ def signal(
         f"{file} {spec} {gain:g}({baseline})/{units} {res} {zero} {init} "
         f"{cksum} {block}"
     )
-    if desc:
-        line += f" {desc}"
+    if name:
+        line += f" {name}"
     fields = {
         "file_name": file,
         "format": fmt,
@@ -213,7 +213,7 @@ def signal(
         "initial_value": init,
         "checksum": cksum,
         "block_size": block,
-        "description": desc,
+        "name": name,
     }
     return line, fields
 
@@ -326,7 +326,7 @@ def header_syntax():
     return {
         "description": "Line endings with carriage returns, tabs, repeated "
         "whitespace, empty lines, a version line, comment lines in several "
-        "places, and descriptions with spaces in them. Readers may return "
+        "places, and signal names with spaces in them. Readers may return "
         "the comments or not, so they are not compared.",
         "spec": [
             "spec/encodings/header-files.md#text",
@@ -342,7 +342,7 @@ def header_syntax():
             "record": "syntax",
             "header": record_fields("syntax", freq=100.0, frames=3),
             "signals": [
-                signal("syntax.dat", 16, first, desc="first signal")[1],
+                signal("syntax.dat", 16, first, name="first signal")[1],
                 {
                     **signal(
                         "syntax.dat",
@@ -353,7 +353,7 @@ def header_syntax():
                         units="mmHg",
                         res=16,
                     )[1],
-                    "description": "second  signal",
+                    "name": "second  signal",
                 },
             ],
             "samples": [first, second],
@@ -387,16 +387,16 @@ def header_info_strings():
 
 
 @case
-def header_description_whitespace():
+def header_name_whitespace():
     lines = ["descspace 1 100", "~ 0 200 12 0 0 0 0 ends with a space "]
     return {
-        "description": "A description followed by a space, which is not part of it.",
-        "spec": ["spec/model/signals.md#description"],
+        "description": "A signal name followed by a space, which is not part of it.",
+        "spec": ["spec/model/signals.md#name"],
         "files": {"descspace.hea": header(lines)},
         "expected": {
             "record": "descspace",
             "signals": [
-                {"description": "ends with a space"},
+                {"name": "ends with a space"},
             ],
         },
     }
@@ -431,7 +431,7 @@ def header_signal_defaults():
                     "initial_value": 0,
                     "checksum": None,
                     "block_size": 0,
-                    "description": None,
+                    "name": None,
                 }
             ],
             "comments": [],
@@ -465,7 +465,7 @@ def header_partial_signal_fields():
             "initial_value": 0,
             "checksum": None,
             "block_size": 0,
-            "description": None,
+            "name": None,
         }
         base.update(changes)
         return base
@@ -523,7 +523,7 @@ def header_adc_resolution_defaults():
                     "initial_value": 0,
                     "checksum": None,
                     "block_size": 0,
-                    "description": None,
+                    "name": None,
                 }
                 for fmt in formats
             ],
@@ -543,7 +543,7 @@ def amplitude_case(fmt, signals, *, name=None, description, spec, pad311=True):
     lines = [f"{name} {len(signals)} 250 {nframes}"]
     expected_signals = []
     for i, samples in enumerate(signals):
-        line, fields = signal(f"{name}.dat", fmt, samples, desc=f"signal {i}")
+        line, fields = signal(f"{name}.dat", fmt, samples, name=f"signal {i}")
         lines.append(line)
         expected_signals.append(fields)
     return {
@@ -659,7 +659,7 @@ def format8():
     expected_signals = []
     for i, samples in enumerate(signals):
         line, fields = signal(
-            "format8.dat", 8, samples, init=initial[i], desc=f"signal {i}"
+            "format8.dat", 8, samples, init=initial[i], name=f"signal {i}"
         )
         lines.append(line)
         expected_signals.append(fields)
@@ -687,7 +687,7 @@ def format8():
 def format0():
     lines = ["format0 2 250 4", "~ 0 200 12 0 0 0 0 a", "~ 0 200 12 0 0 0 0 b"]
     fields = []
-    for desc in "ab":
+    for name in "ab":
         fields.append(
             {
                 "file_name": "~",
@@ -703,7 +703,7 @@ def format0():
                 "initial_value": 0,
                 "checksum": 0,
                 "block_size": 0,
-                "description": desc,
+                "name": name,
             }
         )
     return {
@@ -729,12 +729,12 @@ def samples_per_frame():
     stream = interleave([slow, fast, other], [1, 4, 1], 3)
     lines = ["multifreq 3 125 3"]
     fields = []
-    for samples, spf, desc in [
+    for samples, spf, signame in [
         (slow, 1, "slow"),
         (fast, 4, "fast"),
         (other, 1, "other"),
     ]:
-        line, f = signal("multifreq.dat", 16, samples, spf=spf, desc=desc)
+        line, f = signal("multifreq.dat", 16, samples, spf=spf, name=signame)
         lines.append(line)
         fields.append(f)
     return {
@@ -766,9 +766,9 @@ def skew():
     stream = interleave([a + [0, 0], before + b], [1, 1], 6)
     lines = ["skew 2 250 4"]
     fields = []
-    for samples, skew, desc in [(a, 0, "a"), (b, 2, "b")]:
+    for samples, skew, signame in [(a, 0, "a"), (b, 2, "b")]:
         cksum = checksum((before + b)[:4]) if skew else None
-        line, f = signal("skew.dat", 16, samples, skew=skew, cksum=cksum, desc=desc)
+        line, f = signal("skew.dat", 16, samples, skew=skew, cksum=cksum, name=signame)
         lines.append(line)
         fields.append(f)
     return {
@@ -795,8 +795,8 @@ def byte_offset():
     preamble = b"PREAMBLE"
     lines = ["offset 2 250 4"]
     fields = []
-    for samples, desc in [(a, "a"), (b, "b")]:
-        line, f = signal("offset.dat", 16, samples, offset=len(preamble), desc=desc)
+    for samples, signame in [(a, "a"), (b, "b")]:
+        line, f = signal("offset.dat", 16, samples, offset=len(preamble), name=signame)
         lines.append(line)
         fields.append(f)
     stream = interleave([a, b], [1, 1], 4)
@@ -820,18 +820,18 @@ def byte_offset():
 # --- Multi-segment cases ------------------------------------------------
 
 
-def segment_record(name, fmt, signals, descs, gains=None, baselines=None):
+def segment_record(name, fmt, signals, signames, gains=None, baselines=None):
     """Return the files of a single-segment record, and its signal fields."""
     gains = gains or [200.0] * len(signals)
     baselines = baselines or [0] * len(signals)
     nframes = len(signals[0])
     lines = [f"{name} {len(signals)} 250 {nframes}"]
     fields = []
-    for samples, desc, gain, baseline in zip(
-        signals, descs, gains, baselines, strict=True
+    for samples, signame, gain, baseline in zip(
+        signals, signames, gains, baselines, strict=True
     ):
         line, f = signal(
-            f"{name}.dat", fmt, samples, gain=gain, baseline=baseline, desc=desc
+            f"{name}.dat", fmt, samples, gain=gain, baseline=baseline, name=signame
         )
         lines.append(line)
         fields.append(f)
@@ -867,7 +867,7 @@ def multi_segment_fixed():
                 {
                     k: v
                     for k, v in f.items()
-                    if k in ("adc_gain", "baseline", "units", "description")
+                    if k in ("adc_gain", "baseline", "units", "name")
                 }
                 for f in fields0
             ],
@@ -1164,7 +1164,7 @@ FEATURES = {
         "spec/encodings/header-files.md#times-and-dates",
     ),
     "info-strings": ("Info strings", "spec/encodings/header-files.md#comment-lines"),
-    "descriptions": ("Signal descriptions", "spec/model/signals.md#description"),
+    "signal-names": ("Signal names", "spec/model/signals.md#name"),
     "format-0": ("Format 0", "spec/encodings/signal-files.md#format-0"),
     "format-8": ("Format 8", "spec/encodings/signal-files.md#format-8"),
     "format-16": ("Format 16", "spec/encodings/signal-files.md#format-16"),
@@ -1212,7 +1212,7 @@ CASE_FEATURES = {
     "header-zero-date": ["base-time-and-date"],
     "header-syntax": ["header-syntax"],
     "header-info-strings": ["info-strings"],
-    "header-description-whitespace": ["descriptions"],
+    "header-name-whitespace": ["signal-names"],
     "header-signal-defaults": ["default-values"],
     "header-partial-signal-fields": ["default-values"],
     "header-adc-resolution-defaults": ["default-values"],

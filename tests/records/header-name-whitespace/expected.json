@@ -1,0 +1,15 @@
+{
+  "description": "A signal name followed by a space, which is not part of it.",
+  "spec": [
+    "spec/model/signals.md#name"
+  ],
+  "features": [
+    "signal-names"
+  ],
+  "record": "descspace",
+  "signals": [
+    {
+      "name": "ends with a space"
+    }
+  ]
+}

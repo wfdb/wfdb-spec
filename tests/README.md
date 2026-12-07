@@ -86,7 +86,7 @@ implementation supports.
 
 - **Header files:** the values of record and signal fields that are
   not given, signal lines that give only some fields, every record
-  field, base times and dates, info strings, descriptions, and the
+  field, base times and dates, info strings, signal names, and the
   syntax of header files (carriage returns, tabs, empty lines, the
   version line and comment lines).
 - **Signal files:** every format except the FLAC formats (508, 516 and

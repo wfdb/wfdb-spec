@@ -25,3 +25,6 @@ Changes to the WFDB specification are listed here. Versions follow
   WFDB Application Guide.
 - Clarified that the layout segment of a variable-layout record need
   not give its number of frames.
+- Renamed the signal field that the WFDB Application Guide calls the
+  description to the signal's name, since readers use it to identify
+  signals. The header file encoding is unchanged.
