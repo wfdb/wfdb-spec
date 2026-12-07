@@ -27,6 +27,12 @@ The checks on each pull request run
 `python3 tests/generate.py --check`, which fails if the files are not
 what `generate.py` writes.
 
+[`check_json_headers.py`](./check_json_headers.py) checks that the
+JSON examples in
+[JSON Header Files](../spec/encodings/header-files-json.md) match the
+schema, and that the schema rejects a set of invalid headers. It needs
+the `jsonschema` package.
+
 ## Expected Values
 
 `expected.json` holds an object with these keys:

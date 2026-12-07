@@ -6,6 +6,9 @@ Changes to the WFDB specification are listed here. Versions follow
 
 ## Unreleased
 
+- Added JSON header files, an encoding of the header file in JSON,
+  with a JSON Schema. Readers must read header files in both
+  encodings.
 - Rewrote the specification from the WFDB Application Guide and the
   behaviour of WFDB C 10.7, in the structure of a data model (records,
   signals, multi-segment records and annotations) and encodings

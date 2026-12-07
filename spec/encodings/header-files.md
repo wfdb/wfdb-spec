@@ -6,6 +6,12 @@ A header file describes one [record](../model/records.md). It is named
 `<record name>.hea`, and is in the same directory as the record's
 signal files.
 
+This section describes the classic encoding of header files, as text
+lines. A header file can also be written in JSON, as described in
+[JSON Header Files](./header-files-json.md). A header file whose first
+character, after a byte order mark and whitespace, is `{` is a JSON
+header file.
+
 ## Text
 
 A header file is text, encoded in UTF-8. Writers SHOULD use only ASCII

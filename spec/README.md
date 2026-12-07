@@ -32,6 +32,7 @@ Data model:
 Encodings:
 
 - [Header Files](./encodings/header-files.md)
+- [JSON Header Files](./encodings/header-files-json.md)
 - [Signal Files](./encodings/signal-files.md)
 - [Annotation Files](./encodings/annotation-files.md)
 
