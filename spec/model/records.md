@@ -49,6 +49,10 @@ files, in the same directory.
 A record can also have [annotation files](./annotations.md). These are
 associated with the record by name, and are not part of the record.
 
+Instead of a directory, the files of a record, and its annotation
+files, can be kept in a single
+[record archive](../encodings/record-archives.md).
+
 ## Record Fields
 
 | Field                                     | When not given                  |
