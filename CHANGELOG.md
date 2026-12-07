@@ -6,6 +6,9 @@ Changes to the WFDB specification are listed here. Versions follow
 
 ## Unreleased
 
+- Added record archives: a record, its segments and its annotation
+  files in a single `.wfdb` file, which is a ZIP file with every file
+  stored uncompressed. Readers must read records in archives.
 - Rewrote the specification from the WFDB Application Guide and the
   behaviour of WFDB C 10.7, in the structure of a data model (records,
   signals, multi-segment records and annotations) and encodings
