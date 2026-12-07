@@ -19,15 +19,15 @@ Some differences are deliberate choices of the specification, listed
 in
 [Differences from the WFDB Application Guide](./spec/appendices/differences.md).
 
-| Feature                                                                                         | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.1.0 |
+| Feature                                                                                         | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.2.0 |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
 | [Header file syntax](./spec/encodings/header-files.md#structure)                                | ✅ Yes                                           | ✅ Yes                                                      |
-| [Values of fields not given](./spec/model/signals.md#signal-fields)                             | ⚠️ Partly                                        | ⚠️ Partly                                                   |
+| [Values of fields not given](./spec/model/signals.md#signal-fields)                             | ⚠️ Partly                                        | ✅ Yes                                                      |
 | [Counter frequency and base counter value](./spec/model/records.md#record-fields)               | ✅ Yes                                           | ✅ Yes                                                      |
 | [Base time and date](./spec/encodings/header-files.md#times-and-dates)                          | ⚠️ Partly                                        | ✅ Yes                                                      |
 | [Info strings](./spec/encodings/header-files.md#comment-lines)                                  | ✅ Yes                                           | ✅ Yes                                                      |
 | [Signal descriptions](./spec/model/signals.md#description)                                      | ❌ Differs                                       | ✅ Yes                                                      |
-| [Format 0](./spec/encodings/signal-files.md#format-0)                                           | ✅ Yes                                           | ➖ No                                                       |
+| [Format 0](./spec/encodings/signal-files.md#format-0)                                           | ✅ Yes                                           | ✅ Yes                                                      |
 | [Format 8](./spec/encodings/signal-files.md#format-8)                                           | ✅ Yes                                           | ✅ Yes                                                      |
 | [Format 16](./spec/encodings/signal-files.md#format-16)                                         | ✅ Yes                                           | ✅ Yes                                                      |
 | [Format 24](./spec/encodings/signal-files.md#format-24)                                         | ✅ Yes                                           | ✅ Yes                                                      |
@@ -40,17 +40,17 @@ in
 | [Format 311](./spec/encodings/signal-files.md#format-311)                                       | ✅ Yes                                           | ✅ Yes                                                      |
 | [Invalid samples](./spec/encodings/signal-files.md#invalid-samples)                             | ✅ Yes                                           | ✅ Yes                                                      |
 | [Multiple samples per frame](./spec/model/signals.md#samples-per-frame)                         | ✅ Yes                                           | ✅ Yes                                                      |
-| [Skew](./spec/model/signals.md#skew)                                                            | ✅ Yes                                           | ❌ Differs                                                  |
+| [Skew](./spec/model/signals.md#skew)                                                            | ✅ Yes                                           | ✅ Yes                                                      |
 | [Byte offset](./spec/model/signals.md#byte-offset)                                              | ✅ Yes                                           | ✅ Yes                                                      |
 | [Multi-segment records, fixed layout](./spec/model/multi-segment-records.md#fixed-layout)       | ✅ Yes                                           | ✅ Yes                                                      |
-| [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                           | ⚠️ Partly                                                   |
+| [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                           | ✅ Yes                                                      |
 | [Null segments](./spec/model/multi-segment-records.md#null-segments)                            | ✅ Yes                                           | ✅ Yes                                                      |
 | [Annotation files](./spec/encodings/annotation-files.md)                                        | ✅ Yes                                           | ✅ Yes                                                      |
-| [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                           | ❌ Differs                                                  |
+| [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                           | ✅ Yes                                                      |
 
 ## WFDB C 10.7.0
 
-Tested on 2026-12-05.
+Tested on 2026-12-07.
 
 Test cases that did not give the expected values:
 
@@ -63,27 +63,8 @@ Test cases that did not give the expected values:
 - [`header-zero-date`](./tests/records/header-zero-date) (failed)
   - `setbasetime: incorrect time format, '0:0:0 0/0/0'`
 
-## WFDB Python 6.1.0
+## WFDB Python 6.2.0
 
-Tested on 2026-12-05.
+Tested on 2026-12-07.
 
-Test cases that did not give the expected values:
-
-- [`annotation-definitions`](./tests/records/annotation-definitions)
-  (failed)
-  - `IndexError: list index out of range`
-- [`format0`](./tests/records/format0) (unsupported)
-  - `format 0 is not supported`
-- [`header-partial-signal-fields`](./tests/records/header-partial-signal-fields)
-  (differs)
-  - `signals[0].adc_gain: expected null, got 200.0`
-  - `signals[1].adc_resolution: expected 12, got 0`
-- [`header-signal-defaults`](./tests/records/header-signal-defaults)
-  (differs)
-  - `signals[0].adc_gain: expected null, got 200.0`
-- [`multi-segment-variable-rounding`](./tests/records/multi-segment-variable-rounding)
-  (differs)
-  - `samples[0]: expected [2, -1, 5, -4, 3, 0], got [2, -2, 4, -4, 3, 0]`
-  - `samples[1]: expected [3, 0, -3, 4, 1, 7], got [2, 0, -4, 4, 1, 7]`
-- [`skew`](./tests/records/skew) (differs)
-  - `samples[1]: expected [10, 20, 30, 40], got [10, 20, null, null]`
+Every test case gives the expected values.
