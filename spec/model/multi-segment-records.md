@@ -40,7 +40,14 @@ The record of each segment:
 - MUST have the same sampling frequency as the multi-segment record,
   and
 - MUST give its number of frames, which MUST equal the length of the
-  segment.
+  segment, except for the [layout segment](#variable-layout) of a
+  variable-layout record.
+
+The layout segment has a length of 0 and no samples, and its number of
+frames need not be given. Header files of layout segments give a
+number of frames of 0, which the
+[record line](../encodings/header-files.md#record-line) treats as not
+given.
 
 ## Layouts
 

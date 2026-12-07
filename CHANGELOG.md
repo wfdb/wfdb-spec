@@ -23,3 +23,5 @@ Changes to the WFDB specification are listed here. Versions follow
   frame 0, as in WFDB C.
 - Added an appendix listing where the specification differs from the
   WFDB Application Guide.
+- Clarified that the layout segment of a variable-layout record need
+  not give its number of frames.
