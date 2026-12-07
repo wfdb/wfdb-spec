@@ -81,9 +81,9 @@ def main():
     time, date = base_time_and_date(got["base"])
     signals = []
     for i, s in enumerate(got["signals"]):
-        description = s["description"]
-        if description == f"record {record}, signal {i}":
-            description = None
+        name = s["description"]
+        if name == f"record {record}, signal {i}":
+            name = None
         signals.append(
             {
                 "file_name": s["file_name"],
@@ -96,7 +96,7 @@ def main():
                 "adc_zero": s["adc_zero"],
                 "initial_value": s["initial_value"],
                 "block_size": s["block_size"],
-                "description": description,
+                "name": name,
             }
         )
     result = {

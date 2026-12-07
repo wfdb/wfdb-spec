@@ -79,7 +79,7 @@ def signal_fields(h):
         "initial_value": "init_value",
         "checksum": "checksum",
         "block_size": "block_size",
-        "description": "sig_name",
+        "name": "sig_name",
     }
     signals = []
     for i in range(h.n_sig):
@@ -89,8 +89,8 @@ def signal_fields(h):
             put(s, key, values[i] if values is not None else None)
         if "format" in s:
             s["format"] = int(s["format"])
-        if s.get("description") == "":
-            s["description"] = None
+        if s.get("name") == "":
+            s["name"] = None
         signals.append(s)
     return signals
 
@@ -135,7 +135,7 @@ def read_record(path):
     # record, or of the first segment of a fixed-layout record.
     layout = wfdb.rdheader(os.path.join(os.path.dirname(path), h.seg_name[0]))
     result["signals"] = [
-        {k: s[k] for k in ("adc_gain", "baseline", "units", "description") if k in s}
+        {k: s[k] for k in ("adc_gain", "baseline", "units", "name") if k in s}
         for s in signal_fields(layout)
     ]
     result["comments"] = h.comments

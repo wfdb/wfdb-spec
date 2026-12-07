@@ -57,9 +57,8 @@ A multi-segment record has one of two layouts.
 
 Every segment has the same signals, in the same order. Corresponding
 signals in different segments SHOULD have the same ADC gain, baseline,
-units, ADC resolution, ADC zero and description. Their formats MAY
-differ, so that each segment can use the most compact format for its
-samples.
+units, ADC resolution, ADC zero and name. Their formats MAY differ, so
+that each segment can use the most compact format for its samples.
 
 Every segment of a fixed-layout record MUST have a length of at least
 
@@ -80,8 +79,8 @@ other fields. It has no signal files: its signals use
 When reading a variable-layout record, readers:
 
 - match the signals of each segment to the signals of the layout
-  segment by their [description](./signals.md#description), which
-  therefore SHOULD be unique within each segment,
+  segment by their [name](./signals.md#name), which therefore SHOULD
+  be unique within each segment,
 - convert the samples of each signal to the ADC gain and baseline
   given in the layout segment, rounding to the nearest integer, with
   values exactly halfway between two integers rounded up (towards

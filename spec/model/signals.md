@@ -29,7 +29,7 @@ MUST be consecutive in the signal order, and MUST have the same
 | [Initial value](#initial-value)         | Equal to the ADC zero |
 | [Checksum](#checksum)                   | Unknown               |
 | [Block size](#block-size)               | 0                     |
-| [Description](#description)             | Unknown               |
+| [Name](#name)                           | Unknown               |
 
 The header syntax allows some fields to be given only when others are
 given. These rules are part of the syntax (see
@@ -167,9 +167,9 @@ For signal files that must be read in blocks of a fixed size, such as
 some tape devices, the block size in bytes. Otherwise it is 0, and
 writers SHOULD use 0.
 
-### Description
+### Name
 
-A description of the signal, such as `MLII` or `ABP`. It is also
-called the signal name. It MUST NOT contain control characters.
-Whitespace at the start or end is not part of the description, and an
-empty description is the same as no description.
+The name of the signal, such as `MLII` or `ABP`. The WFDB Application
+Guide calls it the signal description. It MUST NOT contain control
+characters. Whitespace at the start or end is not part of the name,
+and an empty name is the same as no name.

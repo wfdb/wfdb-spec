@@ -26,7 +26,7 @@ in
 | [Counter frequency and base counter value](./spec/model/records.md#record-fields)               | ✅ Yes                                           | ✅ Yes                                                      |
 | [Base time and date](./spec/encodings/header-files.md#times-and-dates)                          | ⚠️ Partly                                        | ✅ Yes                                                      |
 | [Info strings](./spec/encodings/header-files.md#comment-lines)                                  | ✅ Yes                                           | ✅ Yes                                                      |
-| [Signal descriptions](./spec/model/signals.md#description)                                      | ❌ Differs                                       | ✅ Yes                                                      |
+| [Signal names](./spec/model/signals.md#name)                                                    | ❌ Differs                                       | ✅ Yes                                                      |
 | [Format 0](./spec/encodings/signal-files.md#format-0)                                           | ✅ Yes                                           | ✅ Yes                                                      |
 | [Format 8](./spec/encodings/signal-files.md#format-8)                                           | ✅ Yes                                           | ✅ Yes                                                      |
 | [Format 16](./spec/encodings/signal-files.md#format-16)                                         | ✅ Yes                                           | ✅ Yes                                                      |
@@ -54,9 +54,9 @@ Tested on 2026-12-07.
 
 Test cases that did not give the expected values:
 
-- [`header-description-whitespace`](./tests/records/header-description-whitespace)
+- [`header-name-whitespace`](./tests/records/header-name-whitespace)
   (differs)
-  - `signals[0].description: expected "ends with a space", got "ends with a space "`
+  - `signals[0].name: expected "ends with a space", got "ends with a space "`
 - [`header-partial-signal-fields`](./tests/records/header-partial-signal-fields)
   (differs)
   - `signals[1].adc_resolution: expected 12, got 0`

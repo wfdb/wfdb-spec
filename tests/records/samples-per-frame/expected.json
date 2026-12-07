@@ -32,7 +32,7 @@
       "initial_value": 10,
       "checksum": 60,
       "block_size": 0,
-      "description": "slow"
+      "name": "slow"
     },
     {
       "file_name": "multifreq.dat",
@@ -48,7 +48,7 @@
       "initial_value": 1,
       "checksum": 78,
       "block_size": 0,
-      "description": "fast"
+      "name": "fast"
     },
     {
       "file_name": "multifreq.dat",
@@ -64,7 +64,7 @@
       "initial_value": -10,
       "checksum": -60,
       "block_size": 0,
-      "description": "other"
+      "name": "other"
     }
   ],
   "comments": [],

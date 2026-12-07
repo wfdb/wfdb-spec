@@ -34,7 +34,7 @@
       "initial_value": 0,
       "checksum": -128,
       "block_size": 0,
-      "description": "signal 0"
+      "name": "signal 0"
     },
     {
       "file_name": "format80.dat",
@@ -50,7 +50,7 @@
       "initial_value": 126,
       "checksum": -121,
       "block_size": 0,
-      "description": "signal 1"
+      "name": "signal 1"
     }
   ],
   "comments": [],

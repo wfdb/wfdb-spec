@@ -183,9 +183,9 @@
       "messages": []
     },
     {
-      "case": "header-description-whitespace",
+      "case": "header-name-whitespace",
       "features": [
-        "descriptions"
+        "signal-names"
       ],
       "status": "pass",
       "messages": []

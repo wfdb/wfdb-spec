@@ -183,13 +183,13 @@
       "messages": []
     },
     {
-      "case": "header-description-whitespace",
+      "case": "header-name-whitespace",
       "features": [
-        "descriptions"
+        "signal-names"
       ],
       "status": "differs",
       "messages": [
-        "signals[0].description: expected \"ends with a space\", got \"ends with a space \""
+        "signals[0].name: expected \"ends with a space\", got \"ends with a space \""
       ]
     },
     {
