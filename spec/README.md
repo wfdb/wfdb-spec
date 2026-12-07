@@ -1,14 +1,12 @@
 # WFDB Specification
 
-> **Status:** Draft of version 1.0.0, open for discussion. Version
-> 1.0.0 describes the WFDB format as written by the WFDB Software
-> Package up to version 10.7, and as found in published databases.
-> Nothing in this draft is final. Where it departs from the WFDB
+> **Status:** Release candidate for version 1.0.0. Version 1.0.0
+> describes the WFDB format as written by WFDB C up to version 10.7,
+> and as found in published databases. Where it departs from the WFDB
 > Application Guide, the reasons are listed in
-> [Differences from the WFDB Application Guide](./appendices/differences.md),
-> and comments on those choices are especially welcome. See
-> [#27](https://github.com/wfdb/wfdb-spec/issues/27) for how the
-> specification is managed.
+> [Differences from the WFDB Application Guide](./appendices/differences.md).
+> See [GOVERNANCE.md](../GOVERNANCE.md) for how the specification is
+> changed and released.
 
 The WFDB specification describes how physiologic signals, and
 annotations of them, are stored in files. It has two main parts:
