@@ -1,18 +1,16 @@
 {
   "name": "WFDB Python",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "url": "https://github.com/MIT-LCP/wfdb-python",
-  "date": "2026-12-05",
+  "date": "2026-12-07",
   "results": [
     {
       "case": "annotation-definitions",
       "features": [
         "annotation-definitions"
       ],
-      "status": "error",
-      "messages": [
-        "IndexError: list index out of range"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "annotations",
@@ -35,10 +33,8 @@
       "features": [
         "format-0"
       ],
-      "status": "unsupported",
-      "messages": [
-        "format 0 is not supported"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "format16",
@@ -207,11 +203,8 @@
       "features": [
         "default-values"
       ],
-      "status": "differs",
-      "messages": [
-        "signals[0].adc_gain: expected null, got 200.0",
-        "signals[1].adc_resolution: expected 12, got 0"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "header-record-defaults",
@@ -235,10 +228,8 @@
       "features": [
         "default-values"
       ],
-      "status": "differs",
-      "messages": [
-        "signals[0].adc_gain: expected null, got 200.0"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "header-syntax",
@@ -278,11 +269,8 @@
       "features": [
         "variable-layout"
       ],
-      "status": "differs",
-      "messages": [
-        "samples[0]: expected [2, -1, 5, -4, 3, 0], got [2, -2, 4, -4, 3, 0]",
-        "samples[1]: expected [3, 0, -3, 4, 1, 7], got [2, 0, -4, 4, 1, 7]"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "samples-per-frame",
@@ -297,10 +285,8 @@
       "features": [
         "skew"
       ],
-      "status": "differs",
-      "messages": [
-        "samples[1]: expected [10, 20, 30, 40], got [10, 20, null, null]"
-      ]
+      "status": "pass",
+      "messages": []
     }
   ]
 }
