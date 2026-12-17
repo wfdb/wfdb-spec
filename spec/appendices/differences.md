@@ -48,13 +48,16 @@ choice, listed here.
   output. These depend on the computer that reads the record, so this
   specification requires signal files to be in the same directory as
   the header file.
-- **Default ADC resolution.** The Application Guide gives 12 bits for
-  amplitude formats and 10 bits for difference formats. WFDB C uses a
-  value that depends on the format (for example, 12 bits for format
-  8), and this specification follows it.
+- **ADC resolution not given.** When a signal line does not give an
+  ADC resolution, the Application Guide gives 12 bits for amplitude
+  formats and 10 bits for difference formats, and WFDB C uses a value
+  that depends on the format (for example, 8 bits for format 80). The
+  ADC resolution describes the converter that digitized the signal,
+  which the format does not determine, so this specification treats it
+  as unknown.
 - **ADC resolution of 0.** WFDB C keeps an ADC resolution of 0 written
   in a header file. Since 0 is not a valid resolution, this
-  specification treats it as not given, and uses the default.
+  specification treats it as not given.
 - **Format 0.** Up to version 10.3.16, WFDB C read the samples of
   format 0 signals as the ADC zero, and the `null` record supplied
   with it still describes them as zero. Since version 10.3.17, it

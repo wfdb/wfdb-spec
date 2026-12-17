@@ -42,7 +42,7 @@ INVALID = {
     311: -(2**9),
 }
 
-# The default ADC resolution of each format.
+# The ADC resolution that test records write for each format.
 DEFAULT_RES = {80: 8, 160: 16, 212: 12, 310: 10, 311: 10}
 
 CASES = []
@@ -460,7 +460,7 @@ def header_partial_signal_fields():
             "adc_gain": 50.0,
             "baseline": 0,
             "units": "mV",
-            "adc_resolution": 12,
+            "adc_resolution": None,
             "adc_zero": 0,
             "initial_value": 0,
             "checksum": None,
@@ -502,7 +502,8 @@ def header_adc_resolution_defaults():
     lines += [f"resdefaults_{fmt}.dat {fmt} 100" for fmt in formats]
     return {
         "description": "Signals in each format with no ADC resolution "
-        "given. This case has no signal files: it tests only the header.",
+        "given, which is unknown whatever the format. This case has no "
+        "signal files: it tests only the header.",
         "spec": ["spec/model/signals.md#adc-resolution"],
         "files": {"resdefaults.hea": header(lines)},
         "expected": {
@@ -518,7 +519,7 @@ def header_adc_resolution_defaults():
                     "adc_gain": 100.0,
                     "baseline": 0,
                     "units": "mV",
-                    "adc_resolution": DEFAULT_RES.get(fmt, 12),
+                    "adc_resolution": None,
                     "adc_zero": 0,
                     "initial_value": 0,
                     "checksum": None,

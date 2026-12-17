@@ -92,7 +92,7 @@ def main():
                 "adc_gain": s["adc_gain"] or None,
                 "baseline": s["baseline"],
                 "units": s["units"] if s["units"] is not None else "mV",
-                "adc_resolution": s["adc_resolution"],
+                "adc_resolution": s["adc_resolution"] or None,
                 "adc_zero": s["adc_zero"],
                 "initial_value": s["initial_value"],
                 "block_size": s["block_size"],

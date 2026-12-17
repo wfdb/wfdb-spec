@@ -24,7 +24,7 @@ MUST be consecutive in the signal order, and MUST have the same
 | [ADC gain](#adc-gain)                   | Uncalibrated          |
 | [Baseline](#baseline)                   | Equal to the ADC zero |
 | [Units](#units)                         | `mV` (millivolts)     |
-| [ADC resolution](#adc-resolution)       | Depends on the format |
+| [ADC resolution](#adc-resolution)       | Unknown               |
 | [ADC zero](#adc-zero)                   | 0                     |
 | [Initial value](#initial-value)         | Equal to the ADC zero |
 | [Checksum](#checksum)                   | Unknown               |
@@ -110,17 +110,15 @@ characters.
 ### ADC Resolution
 
 The resolution, in bits, of the analog-to-digital converter that
-digitized the signal. It MUST be at least 1.
+digitized the signal. It MUST be at least 1. When it is not given, it
+is unknown.
 
-When it is not given, readers SHOULD use:
-
-| Format   | ADC resolution |
-| -------- | -------------- |
-| 80       | 8              |
-| 160      | 16             |
-| 212      | 12             |
-| 310, 311 | 10             |
-| Others   | 12             |
+The ADC resolution describes the values the converter could produce,
+which the format does not determine. Readers that need the range of
+values a signal file can store, for example to check that samples can
+be written in a format, SHOULD take it from the
+[format](../encodings/signal-files.md), and not assume an ADC
+resolution.
 
 ### ADC Zero
 

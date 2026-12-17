@@ -28,3 +28,6 @@ Changes to the WFDB specification are listed here. Versions follow
 - Renamed the signal field that the WFDB Application Guide calls the
   description to the signal's name, since readers use it to identify
   signals. The header file encoding is unchanged.
+- Made the ADC resolution unknown when it is not given, instead of a
+  value that depends on the format, since the format does not
+  determine the resolution of the converter.
