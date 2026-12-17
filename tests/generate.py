@@ -433,7 +433,8 @@ def header_info_strings():
 def header_name_whitespace():
     lines = ["descspace 1 100", "~ 0 200 12 0 0 0 0 ends with a space "]
     return {
-        "description": "A signal name followed by a space, which is not part of it.",
+        "description": "A signal name followed by a space, which writers "
+        "must not write, and which readers remove.",
         "spec": ["spec/model/signals.md#name"],
         "files": {"descspace.hea": header(lines)},
         "expected": {
@@ -979,12 +980,12 @@ def multi_segment_variable():
                 {"record_name": "variable_3", "length": 2},
             ],
             "signals": [
-                {"adc_gain": 200.0, "baseline": 0, "units": "mV", "description": "II"},
+                {"adc_gain": 200.0, "baseline": 0, "units": "mV", "name": "II"},
                 {
                     "adc_gain": 10.0,
                     "baseline": 100,
                     "units": "mmHg",
-                    "description": "ABP",
+                    "name": "ABP",
                 },
             ],
             "comments": [],
@@ -1049,8 +1050,8 @@ def multi_segment_variable_rounding():
                 {"record_name": "rounding_1", "length": 6},
             ],
             "signals": [
-                {"adc_gain": 3.0, "baseline": 0, "units": "mV", "description": "II"},
-                {"adc_gain": 3.0, "baseline": 1, "units": "mV", "description": "V"},
+                {"adc_gain": 3.0, "baseline": 0, "units": "mV", "name": "II"},
+                {"adc_gain": 3.0, "baseline": 1, "units": "mV", "name": "V"},
             ],
             "comments": [],
             "samples": [

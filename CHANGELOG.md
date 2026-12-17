@@ -37,3 +37,8 @@ Changes to the WFDB specification are listed here. Versions follow
 - Defined the time of each sample, required multi-segment records to
   give their number of frames, and required signal files to hold at
   least the number of frames, with any data after them ignored.
+- Did not allow whitespace at the start or end of signal names, and
+  defined control characters. Required the signals of variable-layout
+  records to be named, with unique names in the layout segment, and
+  made the conversion of samples to the layout segment's ADC gains and
+  baselines a description of WFDB C, until its meaning is defined.

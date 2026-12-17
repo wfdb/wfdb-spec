@@ -60,9 +60,8 @@ signals in different segments SHOULD have the same ADC gain, baseline,
 units, ADC resolution, ADC zero and name. Their formats MAY differ, so
 that each segment can use the most compact format for its samples.
 
-Every segment of a fixed-layout record MUST have a length of at least
-
-1.
+Every segment of a fixed-layout record MUST have a length of 1 or
+more.
 
 ### Variable Layout
 
@@ -76,22 +75,27 @@ multi-segment record, in order, with their ADC gains, baselines and
 other fields. It has no signal files: its signals use
 [format 0](../encodings/signal-files.md#format-0).
 
-When reading a variable-layout record, readers:
+Signals are matched by their [name](./signals.md#name):
 
-- match the signals of each segment to the signals of the layout
-  segment by their [name](./signals.md#name), which therefore SHOULD
-  be unique within each segment,
-- convert the samples of each signal to the ADC gain and baseline
-  given in the layout segment, rounding to the nearest integer, with
-  values exactly halfway between two integers rounded up (towards
-  positive infinity), and
-- return
-  [invalid samples](../encodings/signal-files.md#invalid-samples) for
-  any signal of the layout segment that a segment does not have.
+- Every signal of the layout segment MUST have a name, and the names
+  in the layout segment MUST be unique.
+- Every signal of the other segments MUST have a name that is in the
+  layout segment, and names SHOULD be unique within each segment.
 
-Segments other than the layout segment MUST have a length of at least
+When reading a variable-layout record, readers match the signals of
+each segment to the signals of the layout segment by their names, and
+return [invalid samples](../encodings/signal-files.md#invalid-samples)
+for any signal of the layout segment that a segment does not have.
 
-1.
+Segments other than the layout segment MUST have a length of 1 or
+more.
+
+The meaning of the ADC gains and baselines of the layout segment is
+not yet defined (see
+[#47](https://github.com/wfdb/wfdb-spec/issues/47)). WFDB C converts
+the samples of each signal to the ADC gain and baseline given in the
+layout segment, rounding to the nearest integer, with values exactly
+halfway between two integers rounded up (towards positive infinity).
 
 ### Null Segments
 

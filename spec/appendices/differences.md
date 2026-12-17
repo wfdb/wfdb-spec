@@ -87,8 +87,10 @@ choice, listed here.
   description. This specification calls it the signal's name, since
   readers use it to identify signals. WFDB C keeps whitespace at the
   end of a name, and gives a signal with no name the name "record
-  _name_, signal _n_". This specification removes whitespace at the
-  start and end, and treats a signal with no name as having none.
+  _name_, signal _n_". This specification does not allow whitespace at
+  the start or end of a name, so that it cannot decide whether signals
+  of a variable-layout record match. Readers remove it, and treat a
+  signal with no name as having none.
 
 ## Header Files
 

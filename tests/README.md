@@ -63,9 +63,10 @@ Other details:
 - Samples are in ADC units. Invalid samples are `null`, rather than
   the value that stores them in the signal file.
 - For a multi-segment record, `signals` gives the ADC gain, baseline,
-  units and description of each signal. For a variable-layout record,
-  these are the fields of the layout segment, and the samples have
-  been converted to its ADC gains and baselines.
+  units and name of each signal. For a variable-layout record, these
+  are the fields of the layout segment, and the samples have been
+  converted to its ADC gains and baselines, as WFDB C does (see
+  [Variable Layout](../spec/model/multi-segment-records.md#variable-layout)).
 - An annotation case has `time_resolution`, in ticks per second, or
   `null` if the file does not give one, and `custom_types`, the types
   defined in the file. Annotation times are in ticks of the file's
