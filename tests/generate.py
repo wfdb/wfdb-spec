@@ -1372,6 +1372,32 @@ def annotation_definitions():
     }
 
 
+@case
+def annotation_definition_outside_table():
+    definitions = [annotation(0, 22, aux="42 CAL Calibration")]
+    anns = [annotation(5, 42), annotation(10, 1), annotation(15, 42)]
+    return {
+        "description": "An annotation file whose only definition is a custom "
+        "type that is not inside a table of definitions. WFDB C applies such "
+        "definitions, and existing files, such as 12726.wabp in WFDB "
+        "Python's sample data, rely on it.",
+        "spec": ["spec/encodings/annotation-files.md#definitions"],
+        "files": {
+            "deftable.hea": header(["deftable 0 250 100"]),
+            "deftable.atr": encode_annotations(definitions + anns),
+        },
+        "expected": {
+            "record": "deftable",
+            "annotator": "atr",
+            "time_resolution": None,
+            "custom_types": [
+                {"type": 42, "mnemonic": "CAL", "description": "Calibration"},
+            ],
+            "annotations": anns,
+        },
+    }
+
+
 # --- Features -----------------------------------------------------------
 
 # The features of the specification that the test cases cover, with a
@@ -1478,6 +1504,7 @@ CASE_FEATURES = {
     "multi-segment-variable-rounding": ["variable-layout"],
     "annotations": ["annotations"],
     "annotation-definitions": ["annotation-definitions"],
+    "annotation-definition-outside-table": ["annotation-definitions"],
 }
 
 

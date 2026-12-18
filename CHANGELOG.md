@@ -42,3 +42,5 @@ Changes to the WFDB specification are listed here. Versions follow
   records to be named, with unique names in the layout segment, and
   made the conversion of samples to the layout segment's ADC gains and
   baselines a description of WFDB C, until its meaning is defined.
+- Required readers to apply custom type definitions that are not
+  inside a table of definitions, as WFDB C does.

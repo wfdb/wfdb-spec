@@ -1,0 +1,45 @@
+{
+  "description": "An annotation file whose only definition is a custom type that is not inside a table of definitions. WFDB C applies such definitions, and existing files, such as 12726.wabp in WFDB Python's sample data, rely on it.",
+  "spec": [
+    "spec/encodings/annotation-files.md#definitions"
+  ],
+  "features": [
+    "annotation-definitions"
+  ],
+  "record": "deftable",
+  "annotator": "atr",
+  "time_resolution": null,
+  "custom_types": [
+    {
+      "type": 42,
+      "mnemonic": "CAL",
+      "description": "Calibration"
+    }
+  ],
+  "annotations": [
+    {
+      "time": 5,
+      "type": 42,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 10,
+      "type": 1,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 15,
+      "type": 42,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    }
+  ]
+}

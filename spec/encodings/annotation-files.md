@@ -103,12 +103,14 @@ annotations of the record.
 - `## time resolution: F` gives the file's
   [time resolution](../model/annotations.md#time-resolution), F ticks
   per second, as a decimal number.
-- `## annotation type definitions` starts a table of
-  [custom types](../model/annotations.md#custom-types). Each following
-  definition annotation has the auxiliary information `T M D`, where T
-  is the type number, M is its mnemonic, and D (optional) is its
-  description, separated by spaces.
-- `## end of definitions` ends the table.
+- `T M D` defines a
+  [custom type](../model/annotations.md#custom-types), where T is the
+  type number, M is its mnemonic, and D (optional) is its description,
+  separated by spaces.
+- `## annotation type definitions` and `## end of definitions` start
+  and end a table of custom types. Writers SHOULD write `T M D`
+  definitions inside such a table. Readers MUST apply a `T M D`
+  definition whether or not it is inside a table, as WFDB C does.
 
 Other definition annotations whose text starts with `#` MUST be
 ignored by readers. The definitions end at the first annotation that
