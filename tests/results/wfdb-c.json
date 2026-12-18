@@ -5,6 +5,14 @@
   "date": "2026-12-18",
   "results": [
     {
+      "case": "annotation-definition-outside-table",
+      "features": [
+        "annotation-definitions"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
       "case": "annotation-definitions",
       "features": [
         "annotation-definitions"
