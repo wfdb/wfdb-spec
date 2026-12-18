@@ -5,6 +5,16 @@
   "date": "2026-12-18",
   "results": [
     {
+      "case": "annotation-definition-outside-table",
+      "features": [
+        "annotation-definitions"
+      ],
+      "status": "differs",
+      "messages": [
+        "custom_types: expected 1 items, got 0"
+      ]
+    },
+    {
       "case": "annotation-definitions",
       "features": [
         "annotation-definitions"

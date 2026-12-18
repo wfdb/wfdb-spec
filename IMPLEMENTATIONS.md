@@ -47,7 +47,7 @@ in
 | [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                           | ✅ Yes                                                      |
 | [Null segments](./spec/model/multi-segment-records.md#null-segments)                            | ✅ Yes                                           | ✅ Yes                                                      |
 | [Annotation files](./spec/encodings/annotation-files.md)                                        | ✅ Yes                                           | ✅ Yes                                                      |
-| [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                           | ✅ Yes                                                      |
+| [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                           | ⚠️ Partly                                                   |
 
 ## WFDB C 10.7.0
 
@@ -79,6 +79,9 @@ Tested on 2026-12-18.
 
 Test cases that did not give the expected values:
 
+- [`annotation-definition-outside-table`](./tests/records/annotation-definition-outside-table)
+  (differs)
+  - `custom_types: expected 1 items, got 0`
 - [`header-adc-resolution-defaults`](./tests/records/header-adc-resolution-defaults)
   (differs)
   - `signals[0].adc_resolution: expected null, got 12`
