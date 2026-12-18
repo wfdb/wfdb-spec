@@ -38,6 +38,7 @@ in
 | [Format 212](./spec/encodings/signal-files.md#format-212)                                       | ✅ Yes                                           | ✅ Yes                                                      |
 | [Format 310](./spec/encodings/signal-files.md#format-310)                                       | ✅ Yes                                           | ✅ Yes                                                      |
 | [Format 311](./spec/encodings/signal-files.md#format-311)                                       | ✅ Yes                                           | ✅ Yes                                                      |
+| [Formats 508, 516 and 524 (FLAC)](./spec/encodings/signal-files.md#formats-508-516-and-524)     | ✅ Yes                                           | ✅ Yes                                                      |
 | [Invalid samples](./spec/encodings/signal-files.md#invalid-samples)                             | ✅ Yes                                           | ✅ Yes                                                      |
 | [Multiple samples per frame](./spec/model/signals.md#samples-per-frame)                         | ✅ Yes                                           | ✅ Yes                                                      |
 | [Skew](./spec/model/signals.md#skew)                                                            | ✅ Yes                                           | ✅ Yes                                                      |
@@ -89,7 +90,6 @@ Test cases that did not give the expected values:
 - [`header-number-forms`](./tests/records/header-number-forms)
   (differs)
   - `header.base_counter_value: expected -0.25, got -2.5`
-  - `signals[0].checksum: expected null, got 0`
 - [`header-partial-signal-fields`](./tests/records/header-partial-signal-fields)
   (differs)
   - `signals[0].adc_resolution: expected null, got 12`
