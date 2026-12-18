@@ -156,57 +156,54 @@ as info strings. Readers MAY ignore other comment lines.
 
 ## Numbers
 
-Integers are written in decimal, with an optional leading `-`.
+Integers are written in base ten, with an optional leading `-`.
 
 Frequencies, the base counter value and the ADC gain are written as
-decimal numbers, with an optional leading `-`, an optional fractional
-part, and an optional exponent, such as `360`, `360.0`, `0.5` or
-`3.6e2`. Writers SHOULD write them in decimal notation, without an
-exponent.
+decimal numbers: an optional leading `-`, digits with an optional
+decimal point, and an optional exponent (`e` or `E`, an optional sign,
+and digits), such as `360`, `360.0`, `0.5` or `3.6e2`. There MUST be
+at least one digit before or after the decimal point, so `.5` and `5.`
+are numbers, and `.` is not. Writers SHOULD write at least one digit
+on each side of a decimal point, and SHOULD NOT write an exponent.
 
 ## Times and Dates
 
 The base time has the form `H:M:S`, where `H` is hours (0 to 23), `M`
 is minutes (0 to 59), and `S` is seconds (0 to 59), optionally with a
-decimal part, such as `13:05:00` or `0:31:25.894`. Writers SHOULD
-write two digits for hours, minutes and seconds, and at most three
-decimal places for seconds. Readers SHOULD also accept the forms `M:S`
-and `S`.
+decimal part of any number of digits, such as `13:05:00` or
+`0:31:25.894`. Writers SHOULD write two digits for hours, minutes and
+seconds. Readers SHOULD also accept the forms `M:S` and `S`.
 
 The base date has the form `D/M/Y`, where `D` is the day (1 to 31),
 `M` is the month (1 to 12), and `Y` is the year, such as `25/4/1989`
 or `25/04/1989`. Writers SHOULD write four digits for the year.
 
-Writers SHOULD NOT write a base time or base date that is not known.
-Readers SHOULD treat a date with a day, month or year of 0 as not
-given.
+Writers SHOULD NOT write a base time or base date that is not known,
+and MUST NOT write a date with a day, month or year of 0. Readers
+SHOULD treat such a date as not given.
 
 ## Examples
 
-### MIT-BIH Arrhythmia Database, Record 100
+### Long-Term ST Database, Record s20011
+
+The first lines of the header file:
 
 ```txt
-100 2 360 650000 0:0:0 0/0/0
-100.dat 212 200 11 1024 995 -22131 0 MLII
-100.dat 212 200 11 1024 1011 20052 0 V5
-# 69 M 1085 1629 x1
-# Aldomet, Inderal
+s20011 2 250 20594750 17:08:00 09/12/1994
+s20011.dat 212 200/mV 12 0 55 -18395 0 ML2
+s20011.dat 212 200/mV 12 0 81 5078 0 MV2
+#Age: 58  Sex: M
 ```
 
-The record has 2 signals, sampled at 360 frames per second, and is
-650000 frames long. Both signals are stored in one signal file,
-`100.dat`, in format 212. Each has an ADC gain of 200 ADC units per
-millivolt (the units are not given, so they are millivolts), an ADC
-resolution of 11 bits and an ADC zero of 1024. The baseline is not
-given, so it is equal to the ADC zero. The initial values are 995 and
-1011, the checksums are -22131 and 20052, and the block sizes are 0.
-The signal names are `MLII` and `V5`. The last two lines are info
-strings.
-
-The record line gives a base time of `0:0:0` and a base date of
-`0/0/0`, which older writers used to mean that neither was recorded.
-Readers treat the date as not given, but read the time as midnight. A
-writer following this specification would leave both out.
+The record has 2 signals, sampled at 250 frames per second, and is
+20594750 frames long. It starts at 17:08 on 9 December 1994. Both
+signals are stored in one signal file, `s20011.dat`, in format 212.
+Each has an ADC gain of 200 ADC units per millivolt, an ADC resolution
+of 12 bits and an ADC zero of 0. The baseline is not given, so it is
+equal to the ADC zero. The initial values are 55 and 81, the checksums
+are -18395 and 5078, and the block sizes are 0. The signal names are
+`ML2` and `MV2`. The last line is an info string, and is followed by
+more in the header file.
 
 ### Signals in Separate Files
 

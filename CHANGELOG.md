@@ -28,3 +28,6 @@ Changes to the WFDB specification are listed here. Versions follow
 - Renamed the signal field that the WFDB Application Guide calls the
   description to the signal's name, since readers use it to identify
   signals. The header file encoding is unchanged.
+- Defined which decimal numbers header files can give, allowed base
+  times to any precision, and required writers not to write a date
+  with a day, month or year of 0.
