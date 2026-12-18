@@ -90,10 +90,12 @@ implementation supports.
   field, base times and dates, info strings, signal names, and the
   syntax of header files (carriage returns, tabs, empty lines, the
   version line and comment lines).
-- **Signal files:** every format except the FLAC formats (508, 516 and
-  524), with the largest and smallest values and invalid samples, and
-  the ends of files in formats 212, 310 and 311. Also samples per
-  frame, skew and byte offsets.
+- **Signal files:** every format, with the largest and smallest values
+  and invalid samples, and the ends of files in formats 212, 310
+  and 311. Also samples per frame, skew and byte offsets. The FLAC
+  files (formats 508, 516 and 524) store samples without compression,
+  so that `generate.py` can write them with the standard library, and
+  have FLAC blocks that do not line up with WFDB frames.
 - **Multi-segment records:** fixed and variable layouts, including a
   null segment, a segment that lacks a signal, and conversion to the
   layout segment's ADC gains where samples fall exactly halfway

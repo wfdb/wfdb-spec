@@ -1,0 +1,102 @@
+{
+  "description": "Format 524 (24-bit FLAC): two signals in one file, as two FLAC channels, with the largest and smallest valid values, and invalid samples. The FLAC stream has blocks of 16 samples, so the 20 frames are split between two blocks.",
+  "spec": [
+    "spec/encodings/signal-files.md#formats-508-516-and-524",
+    "spec/encodings/signal-files.md#invalid-samples"
+  ],
+  "features": [
+    "format-flac",
+    "invalid-samples"
+  ],
+  "record": "flac524",
+  "header": {
+    "record_name": "flac524",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 20,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "flac524.flac",
+      "format": 524,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 24,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": -7,
+      "block_size": 0,
+      "name": "signal 0"
+    },
+    {
+      "file_name": "flac524.flac",
+      "format": 524,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 24,
+      "adc_zero": 0,
+      "initial_value": 8388606,
+      "checksum": 105,
+      "block_size": 0,
+      "name": "signal 1"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      1,
+      -1,
+      8388607,
+      -8388607,
+      null,
+      -20,
+      -17,
+      -14,
+      -11,
+      -8,
+      -5,
+      -2,
+      1,
+      4,
+      7,
+      10,
+      13,
+      16,
+      19
+    ],
+    [
+      8388606,
+      null,
+      -8388606,
+      100,
+      -100,
+      7,
+      20,
+      18,
+      16,
+      14,
+      12,
+      10,
+      8,
+      6,
+      4,
+      2,
+      0,
+      -2,
+      -4,
+      -6
+    ]
+  ]
+}

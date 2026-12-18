@@ -15,7 +15,7 @@ Changes to the WFDB specification are listed here. Versions follow
   formats 0, 508, 516 and 524, invalid samples, the `#wfdb` version
   line, and conformance requirements for readers and writers.
 - Added test records, with the values a reader should produce from
-  each.
+  each, including FLAC signal files.
 - Added a report of the features each WFDB implementation supports,
   based on the test records.
 - Corrected the checksum of a signal with a skew: it covers the first
