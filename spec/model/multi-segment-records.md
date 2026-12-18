@@ -14,6 +14,16 @@ files, to change signal formats or arrangements during a recording,
 and to reuse a record in several places (a segment can appear more
 than once).
 
+The fields of a single-segment record apply to all of its samples. A
+recording that is kept as one record therefore needs a new segment
+whenever its signals change: when a signal starts or stops, or when a
+signal's fields, such as its ADC gain or baseline, change. If the set
+of signals or their order changes, the record needs a
+[variable layout](#variable-layout). A variable layout is also the way
+to record a change of ADC gain or baseline, since corresponding
+signals in the segments of a [fixed layout](#fixed-layout) are
+expected to have the same ones.
+
 A multi-segment record has the same
 [record fields](./records.md#record-fields) as a single-segment
 record, and also:

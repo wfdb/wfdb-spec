@@ -41,6 +41,11 @@ A record is made of these files, which are kept in the same directory:
   based on the record name (such as `<record name>.dat`), but this is
   not required.
 
+A [multi-segment record](./multi-segment-records.md) has no signal
+files of its own. Its header file lists its segments, each of which is
+a single-segment record with its own header file and, usually, signal
+files, in the same directory.
+
 A record can also have [annotation files](./annotations.md). These are
 associated with the record by name, and are not part of the record.
 
