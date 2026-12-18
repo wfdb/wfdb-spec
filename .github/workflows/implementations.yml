@@ -30,9 +30,11 @@ jobs:
           python-version: "3.13"
       - name: Build WFDB C
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libflac-dev
           curl -fsSL "https://github.com/bemoody/wfdb/archive/refs/tags/${WFDB_VERSION}.tar.gz" | tar xz
           cd "wfdb-${WFDB_VERSION}"
-          ./configure --prefix="$HOME/wfdb" --without-netfiles --without-flac
+          ./configure --prefix="$HOME/wfdb" --without-netfiles
           make -C lib install
       - name: Build the adapter
         run: |

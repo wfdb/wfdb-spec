@@ -18,6 +18,7 @@ Usage:
 
 import argparse
 import filecmp
+import hashlib
 import json
 import shutil
 import struct
@@ -40,10 +41,16 @@ INVALID = {
     212: -(2**11),
     310: -(2**9),
     311: -(2**9),
+    508: -(2**7),
+    516: -(2**15),
+    524: -(2**23),
 }
 
+# The bits per sample of the FLAC stream of each FLAC format.
+FLAC_BITS = {508: 8, 516: 16, 524: 24}
+
 # The ADC resolution that test records write for each format.
-DEFAULT_RES = {80: 8, 160: 16, 212: 12, 310: 10, 311: 10}
+DEFAULT_RES = {80: 8, 160: 16, 212: 12, 310: 10, 311: 10, 508: 8, 516: 16, 524: 24}
 
 CASES = []
 
@@ -147,6 +154,102 @@ def encode_fmt8(signals, initial, nframes):
                 raise ValueError("difference out of range for format 8")
             out.append(diff & 0xFF)
             previous[s] = samples[frame]
+    return bytes(out)
+
+
+class BitWriter:
+    """Write values of any width, most significant bit first."""
+
+    def __init__(self):
+        self.value = 0
+        self.nbits = 0
+
+    def write(self, value, width):
+        self.value = (self.value << width) | (value & ((1 << width) - 1))
+        self.nbits += width
+
+    def bytes(self):
+        pad = -self.nbits % 8
+        return (self.value << pad).to_bytes((self.nbits + pad) // 8, "big")
+
+
+def crc(data, poly, width):
+    """Return the CRC of `data` used by FLAC frames (no reflection, init 0)."""
+    top, mask = 1 << (width - 1), (1 << width) - 1
+    value = 0
+    for byte in data:
+        value ^= byte << (width - 8)
+        for _ in range(8):
+            value = ((value << 1) ^ poly) if value & top else value << 1
+            value &= mask
+    return value
+
+
+def flac_utf8(number):
+    """Encode a frame number in FLAC's extended UTF-8 coding."""
+    if number < 0x80:
+        return bytes([number])
+    n = 2
+    while number >= 1 << (5 * n + 1):
+        n += 1
+    out = [0x80 | ((number >> (6 * i)) & 0x3F) for i in range(n - 1)]
+    lead = (0xFF << (8 - n)) & 0xFF | (number >> (6 * (n - 1)))
+    return bytes([lead] + out[::-1])
+
+
+def encode_flac(fmt, channels, blocksize):
+    """Encode a FLAC stream, with each channel's samples stored verbatim.
+
+    The stream uses no prediction or entropy coding, so that it can be
+    written with the standard library. It is still an ordinary FLAC stream,
+    which any FLAC decoder reads. `blocksize` is the number of samples of
+    each channel in a FLAC block, and need not match WFDB frames.
+    """
+    bits = FLAC_BITS[fmt]
+    nchan, total = len(channels), len(channels[0])
+    md5 = hashlib.md5()
+    for i in range(total):
+        for samples in channels:
+            md5.update(samples[i].to_bytes(bits // 8, "little", signed=True))
+
+    info = BitWriter()
+    info.write(blocksize, 16)  # minimum block size
+    info.write(blocksize, 16)  # maximum block size
+    info.write(0, 24)  # minimum frame size, unknown
+    info.write(0, 24)  # maximum frame size, unknown
+    info.write(96000, 20)  # sample rate
+    info.write(nchan - 1, 3)
+    info.write(bits - 1, 5)
+    info.write(total, 36)
+    streaminfo = info.bytes() + md5.digest()
+    out = bytearray(b"fLaC")
+    out += bytes([0x80]) + len(streaminfo).to_bytes(3, "big") + streaminfo
+
+    size_code = {8: 0b001, 16: 0b100, 24: 0b110}[bits]
+    for number, start in enumerate(range(0, total, blocksize)):
+        n = min(blocksize, total - start)
+        head = BitWriter()
+        head.write(0b11111111111110, 14)  # sync code
+        head.write(0, 1)
+        head.write(0, 1)  # fixed block size
+        head.write(0b0111 if n > 256 else 0b0110, 4)  # block size at the end
+        head.write(0b1011, 4)  # 96 kHz
+        head.write(nchan - 1, 4)  # independent channels
+        head.write(size_code, 3)
+        head.write(0, 1)
+        frame = bytearray(head.bytes() + flac_utf8(number))
+        frame += (n - 1).to_bytes(2 if n > 256 else 1, "big")
+        frame.append(crc(frame, 0x07, 8))
+        body = BitWriter()
+        for samples in channels:
+            body.write(0, 1)
+            body.write(0b000001, 6)  # verbatim subframe
+            body.write(0, 1)  # no wasted bits
+            for v in samples[start : start + n]:
+                body.write(v, bits)
+        frame += body.bytes()
+        frame += crc(frame, 0x8005, 16).to_bytes(2, "big")
+        out += frame
     return bytes(out)
 
 
@@ -767,6 +870,85 @@ def format0():
     }
 
 
+def flac_case(name, fmt, signals, spf, nframes, *, description, spec):
+    """Return a case with signals in one FLAC file, in blocks of 16."""
+    lines = [f"{name} {len(signals)} 250 {nframes}"]
+    expected_signals = []
+    for i, (samples, n) in enumerate(zip(signals, spf, strict=True)):
+        line, fields = signal(f"{name}.flac", fmt, samples, spf=n, name=f"signal {i}")
+        lines.append(line)
+        expected_signals.append(fields)
+    channels = [stored(fmt, samples) for samples in signals]
+    return {
+        "description": description,
+        "spec": spec,
+        "files": {
+            f"{name}.hea": header(lines),
+            f"{name}.flac": encode_flac(fmt, channels, blocksize=16),
+        },
+        "expected": {
+            "record": name,
+            "header": record_fields(name, frames=nframes),
+            "signals": expected_signals,
+            "comments": [],
+            "samples": signals,
+        },
+    }
+
+
+for _fmt in FLAC_BITS:
+
+    def _make(fmt=_fmt):
+        bits = FLAC_BITS[fmt]
+        low, high = -(2 ** (bits - 1)), 2 ** (bits - 1) - 1
+        signals = [
+            [0, 1, -1, high, low + 1, None] + [3 * i - 20 for i in range(14)],
+            [high - 1, None, low + 2, 100, -100, 7] + [20 - 2 * i for i in range(14)],
+        ]
+        return flac_case(
+            f"flac{fmt}",
+            fmt,
+            signals,
+            [1, 1],
+            20,
+            description=f"Format {fmt} ({bits}-bit FLAC): two signals in one "
+            "file, as two FLAC channels, with the largest and smallest valid "
+            "values, and invalid samples. The FLAC stream has blocks of 16 "
+            "samples, so the 20 frames are split between two blocks.",
+            spec=[
+                "spec/encodings/signal-files.md#formats-508-516-and-524",
+                "spec/encodings/signal-files.md#invalid-samples",
+            ],
+        )
+
+    _make.__name__ = f"flac{_fmt}"
+    case(_make)
+
+
+@case
+def flac_samples_per_frame():
+    signals = [
+        [10 * i for i in range(21)],
+        [-5 * i for i in range(21)],
+        [i * i for i in range(21)],
+    ]
+    return flac_case(
+        "flacspf",
+        516,
+        signals,
+        [3, 3, 3],
+        7,
+        description="Format 516 with three signals of 3 samples per frame, "
+        "as three FLAC channels. The FLAC stream has blocks of 16 samples, "
+        "so frame 5 (samples 15 to 17 of each signal) is split between two "
+        "blocks.",
+        spec=[
+            "spec/encodings/signal-files.md#formats-508-516-and-524",
+            "spec/model/signals.md#samples-per-frame",
+        ],
+    )
+
+
 @case
 def samples_per_frame():
     slow = [10, 20, 30]
@@ -1222,6 +1404,10 @@ FEATURES = {
     "format-212": ("Format 212", "spec/encodings/signal-files.md#format-212"),
     "format-310": ("Format 310", "spec/encodings/signal-files.md#format-310"),
     "format-311": ("Format 311", "spec/encodings/signal-files.md#format-311"),
+    "format-flac": (
+        "Formats 508, 516 and 524 (FLAC)",
+        "spec/encodings/signal-files.md#formats-508-516-and-524",
+    ),
     "invalid-samples": (
         "Invalid samples",
         "spec/encodings/signal-files.md#invalid-samples",
@@ -1280,6 +1466,10 @@ CASE_FEATURES = {
     "format311-unpadded": ["format-311"],
     "format8": ["format-8"],
     "format0": ["format-0"],
+    "flac508": ["format-flac", "invalid-samples"],
+    "flac516": ["format-flac", "invalid-samples"],
+    "flac524": ["format-flac", "invalid-samples"],
+    "flac-samples-per-frame": ["format-flac", "samples-per-frame"],
     "samples-per-frame": ["samples-per-frame"],
     "skew": ["skew"],
     "byte-offset": ["byte-offset"],

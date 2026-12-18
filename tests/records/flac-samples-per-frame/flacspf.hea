@@ -1,0 +1,4 @@
+flacspf 3 250 7
+flacspf.flac 516x3 200(0)/mV 16 0 0 2100 0 signal 0
+flacspf.flac 516x3 200(0)/mV 16 0 0 -1050 0 signal 1
+flacspf.flac 516x3 200(0)/mV 16 0 0 2870 0 signal 2
