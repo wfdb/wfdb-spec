@@ -34,3 +34,6 @@ Changes to the WFDB specification are listed here. Versions follow
 - Made the ADC resolution unknown when it is not given, instead of a
   value that depends on the format, since the format does not
   determine the resolution of the converter.
+- Defined the time of each sample, required multi-segment records to
+  give their number of frames, and required signal files to hold at
+  least the number of frames, with any data after them ignored.

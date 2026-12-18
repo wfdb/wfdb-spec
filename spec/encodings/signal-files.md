@@ -46,8 +46,10 @@ _k_ samples in the file come before its frame 0. Readers discard them.
 
 If the record's
 [number of frames](../model/records.md#number-of-frames) is given, a
-signal file SHOULD hold exactly that many frames (plus any skewed
-samples). Readers MAY ignore any data after them.
+signal file MUST hold at least that many frames (plus any skewed
+samples), and readers SHOULD report a signal file that holds fewer.
+Writers SHOULD NOT write data after the last frame, and readers MUST
+ignore any data after it.
 
 ## Invalid Samples
 

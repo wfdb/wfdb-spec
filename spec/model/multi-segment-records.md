@@ -23,9 +23,9 @@ record, and also:
   variable-layout record, and
 - a list of one or more **segments**, each with the fields below.
 
-If the multi-segment record's
-[number of frames](./records.md#number-of-frames) is given, it MUST be
-the sum of the lengths of its segments.
+A multi-segment record MUST give its
+[number of frames](./records.md#number-of-frames), which MUST be the
+sum of the lengths of its segments.
 
 ## Segment Fields
 

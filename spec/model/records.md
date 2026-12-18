@@ -103,6 +103,22 @@ The date of the start of the record (frame 0), in the Gregorian
 calendar. The base date MUST NOT be given unless the base time is
 given.
 
+## Sample Times
+
+Frame _n_ starts _n_ / _f_ seconds after frame 0, where _f_ is the
+sampling frequency. The samples of a signal are evenly spaced: in a
+signal with _s_ samples per frame, sample _j_ of frame _n_ (where _j_
+is from 0 to _s_ − 1) is at (_n_ + _j_ / _s_) / _f_ seconds after
+frame 0. Samples before frame 0, given by the
+[skew](./signals.md#skew), are not part of the signal.
+
+The [base time](#base-time) and [base date](#base-date) give the time
+of day and the date of frame 0, so a sample at _t_ seconds after frame
+0 was recorded _t_ seconds after the base time. A counter value _c_
+corresponds to (_c_ − _b_) / _g_ seconds after frame 0, where _b_ is
+the [base counter value](#base-counter-value) and _g_ is the
+[counter frequency](#counter-frequency).
+
 ## Comments
 
 A record can have **comments**: lines of free text, such as
