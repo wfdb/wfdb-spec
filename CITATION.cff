@@ -8,15 +8,18 @@ abstract: >-
 authors:
   - given-names: Tom
     family-names: Pollard
+    orcid: https://orcid.org/0000-0002-5676-7898
     affiliation: MIT
   - given-names: Brian
     family-names: Gow
+    orcid: https://orcid.org/0000-0002-7682-1943
     affiliation: MIT
   - given-names: Chen
     family-names: Xie
     affiliation: MIT
   - given-names: Alasdair
     family-names: Gent
+    orcid: https://orcid.org/0000-0001-7429-3828
     affiliation: Duke University
   - given-names: Ted
     family-names: Habermann
@@ -26,6 +29,7 @@ authors:
     affiliation: Philips Healthcare
   - given-names: Manlik
     family-names: Kwong
+    orcid: https://orcid.org/0000-0002-3434-9062
     affiliation: Tufts University School of Medicine
   - given-names: Benjamin
     family-names: Moody
