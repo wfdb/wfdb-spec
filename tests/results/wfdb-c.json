@@ -29,6 +29,42 @@
       "messages": []
     },
     {
+      "case": "flac-samples-per-frame",
+      "features": [
+        "format-flac",
+        "samples-per-frame"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "flac508",
+      "features": [
+        "format-flac",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "flac516",
+      "features": [
+        "format-flac",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "flac524",
+      "features": [
+        "format-flac",
+        "invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
       "case": "format0",
       "features": [
         "format-0"
