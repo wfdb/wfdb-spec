@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: If you use this specification, please cite it as below.
+title: WFDB Specification
+abstract: >-
+  The specification of the Waveform Database (WFDB) format: the
+  header, signal and annotation files used to store physiological
+  signals and their annotations.
+authors:
+  - given-names: Tom
+    family-names: Pollard
+    affiliation: MIT
+  - given-names: Brian
+    family-names: Gow
+    affiliation: MIT
+  - given-names: Chen
+    family-names: Xie
+    affiliation: MIT
+  - given-names: Alasdair
+    family-names: Gent
+    affiliation: Duke University
+  - given-names: Ted
+    family-names: Habermann
+    affiliation: Metadata Game Changers
+  - given-names: Eric
+    family-names: Helfenbein
+    affiliation: Philips Healthcare
+  - given-names: Manlik
+    family-names: Kwong
+    affiliation: Tufts University School of Medicine
+  - given-names: Benjamin
+    family-names: Moody
+    affiliation: MIT
+version: 1.0.0
+date-released: "2026-12-23"
+license: MIT
+repository-code: https://github.com/wfdb/wfdb-spec
+url: https://wfdb.io
+keywords:
+  - WFDB
+  - physiological signals
+  - file format
+  - specification
