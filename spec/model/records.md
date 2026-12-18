@@ -95,7 +95,7 @@ frames whenever it is known.
 ### Base Time
 
 The time of day at the start of the record (frame 0), on a 24-hour
-clock, with a resolution of one millisecond.
+clock. It can be given to any precision.
 
 ### Base Date
 

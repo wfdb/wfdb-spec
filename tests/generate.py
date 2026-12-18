@@ -309,6 +309,49 @@ def header_zero_date():
 
 
 @case
+def header_number_forms():
+    return {
+        "description": "Decimal numbers with no digits before or after the "
+        "decimal point, and with an exponent.",
+        "spec": ["spec/encodings/header-files.md#numbers"],
+        "files": {
+            "numforms.hea": header(
+                ["numforms 1 .5/2.(-2.5E-1) 10", "~ 0 5.(3)/mV 12 0 0 0 0 a"]
+            )
+        },
+        "expected": {
+            "record": "numforms",
+            "header": record_fields(
+                "numforms",
+                freq=0.5,
+                counter_freq=2.0,
+                base_counter=-0.25,
+                frames=10,
+            ),
+            "signals": [
+                {
+                    "file_name": "~",
+                    "format": 0,
+                    "samples_per_frame": 1,
+                    "skew": 0,
+                    "byte_offset": 0,
+                    "adc_gain": 5.0,
+                    "baseline": 3,
+                    "units": "mV",
+                    "adc_resolution": 12,
+                    "adc_zero": 0,
+                    "initial_value": 0,
+                    "checksum": None,
+                    "block_size": 0,
+                    "name": "a",
+                }
+            ],
+            "comments": [],
+        },
+    }
+
+
+@case
 def header_syntax():
     text = (
         "#wfdb 10.7.0\r\n"
@@ -1211,6 +1254,7 @@ CASE_FEATURES = {
     "header-record-defaults": ["default-values"],
     "header-record-fields": ["record-fields", "base-time-and-date"],
     "header-zero-date": ["base-time-and-date"],
+    "header-number-forms": ["header-syntax"],
     "header-syntax": ["header-syntax"],
     "header-info-strings": ["info-strings"],
     "header-name-whitespace": ["signal-names"],

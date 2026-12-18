@@ -25,8 +25,8 @@ choice, listed here.
 - **Base time.** The Application Guide gives the form `HH:MM:SS`. WFDB
   C also reads fractional seconds, to a resolution of one millisecond,
   and the forms `MM:SS` and `SS`, and published records use them. This
-  specification allows fractional seconds, and recommends that readers
-  accept the shorter forms.
+  specification allows fractional seconds to any precision, and
+  recommends that readers accept the shorter forms.
 - **Base time not given.** The Application Guide says that software
   assumes midnight when the base time is not given. This specification
   treats it as unknown, so that readers do not report a start time
@@ -34,8 +34,10 @@ choice, listed here.
 - **Midnight.** Version 10.7.0 of WFDB C cannot open a record whose
   base time is midnight unless it also has a valid base date, so it
   rejects headers such as the Application Guide's example for record
-  100, which gives `0:0:0 0/0/0`. This specification reads such a base
-  time as midnight, and the date as not given.
+  100, which gives `0:0:0 0/0/0`. Older writers used this to mean that
+  neither was recorded. This specification reads such a base time as
+  midnight, and the date as not given, and does not allow writers to
+  write a date of 0.
 - **Number of frames.** The Application Guide calls this field the
   "number of samples per signal". It counts frames, which differs from
   the number of samples of a signal with more than one sample per
