@@ -2,7 +2,7 @@
   "name": "WFDB C",
   "version": "10.7.0",
   "url": "https://github.com/bemoody/wfdb",
-  "date": "2026-12-15",
+  "date": "2026-12-18",
   "results": [
     {
       "case": "annotation-definitions",
@@ -179,8 +179,19 @@
       "features": [
         "default-values"
       ],
-      "status": "pass",
-      "messages": []
+      "status": "differs",
+      "messages": [
+        "signals[0].adc_resolution: expected null, got 12",
+        "signals[1].adc_resolution: expected null, got 12",
+        "signals[2].adc_resolution: expected null, got 12",
+        "signals[3].adc_resolution: expected null, got 12",
+        "signals[4].adc_resolution: expected null, got 12",
+        "signals[5].adc_resolution: expected null, got 8",
+        "signals[6].adc_resolution: expected null, got 16",
+        "signals[7].adc_resolution: expected null, got 12",
+        "signals[8].adc_resolution: expected null, got 10",
+        "signals[9].adc_resolution: expected null, got 10"
+      ]
     },
     {
       "case": "header-info-strings",
@@ -201,13 +212,22 @@
       ]
     },
     {
+      "case": "header-number-forms",
+      "features": [
+        "header-syntax"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
       "case": "header-partial-signal-fields",
       "features": [
         "default-values"
       ],
       "status": "differs",
       "messages": [
-        "signals[1].adc_resolution: expected 12, got 0"
+        "signals[0].adc_resolution: expected null, got 12",
+        "signals[2].adc_resolution: expected null, got 12"
       ]
     },
     {

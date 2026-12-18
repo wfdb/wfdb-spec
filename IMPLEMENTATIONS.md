@@ -21,8 +21,8 @@ in
 
 | Feature                                                                                         | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.3.0 |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
-| [Header file syntax](./spec/encodings/header-files.md#structure)                                | ✅ Yes                                           | ✅ Yes                                                      |
-| [Values of fields not given](./spec/model/signals.md#signal-fields)                             | ⚠️ Partly                                        | ✅ Yes                                                      |
+| [Header file syntax](./spec/encodings/header-files.md#structure)                                | ✅ Yes                                           | ⚠️ Partly                                                   |
+| [Values of fields not given](./spec/model/signals.md#signal-fields)                             | ⚠️ Partly                                        | ⚠️ Partly                                                   |
 | [Counter frequency and base counter value](./spec/model/records.md#record-fields)               | ✅ Yes                                           | ✅ Yes                                                      |
 | [Base time and date](./spec/encodings/header-files.md#times-and-dates)                          | ⚠️ Partly                                        | ✅ Yes                                                      |
 | [Info strings](./spec/encodings/header-files.md#comment-lines)                                  | ✅ Yes                                           | ✅ Yes                                                      |
@@ -50,21 +50,48 @@ in
 
 ## WFDB C 10.7.0
 
-Tested on 2026-12-15.
+Tested on 2026-12-18.
 
 Test cases that did not give the expected values:
 
+- [`header-adc-resolution-defaults`](./tests/records/header-adc-resolution-defaults)
+  (differs)
+  - `signals[0].adc_resolution: expected null, got 12`
+  - `signals[1].adc_resolution: expected null, got 12`
+  - `signals[2].adc_resolution: expected null, got 12`
+  - `signals[3].adc_resolution: expected null, got 12`
+  - `signals[4].adc_resolution: expected null, got 12`
+  - and 5 more
 - [`header-name-whitespace`](./tests/records/header-name-whitespace)
   (differs)
   - `signals[0].name: expected "ends with a space", got "ends with a space "`
 - [`header-partial-signal-fields`](./tests/records/header-partial-signal-fields)
   (differs)
-  - `signals[1].adc_resolution: expected 12, got 0`
+  - `signals[0].adc_resolution: expected null, got 12`
+  - `signals[2].adc_resolution: expected null, got 12`
 - [`header-zero-date`](./tests/records/header-zero-date) (failed)
   - `setbasetime: incorrect time format, '0:0:0 0/0/0'`
 
 ## WFDB Python 6.3.0
 
-Tested on 2026-12-15.
+Tested on 2026-12-18.
 
-Every test case gives the expected values.
+Test cases that did not give the expected values:
+
+- [`header-adc-resolution-defaults`](./tests/records/header-adc-resolution-defaults)
+  (differs)
+  - `signals[0].adc_resolution: expected null, got 12`
+  - `signals[1].adc_resolution: expected null, got 12`
+  - `signals[2].adc_resolution: expected null, got 12`
+  - `signals[3].adc_resolution: expected null, got 12`
+  - `signals[4].adc_resolution: expected null, got 12`
+  - and 5 more
+- [`header-number-forms`](./tests/records/header-number-forms)
+  (differs)
+  - `header.base_counter_value: expected -0.25, got -2.5`
+  - `signals[0].checksum: expected null, got 0`
+- [`header-partial-signal-fields`](./tests/records/header-partial-signal-fields)
+  (differs)
+  - `signals[0].adc_resolution: expected null, got 12`
+  - `signals[1].adc_resolution: expected null, got 12`
+  - `signals[2].adc_resolution: expected null, got 12`
