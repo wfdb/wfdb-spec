@@ -1,10 +1,10 @@
 # WFDB Specification
 
-> **Status:** Release candidate for version 1.0.0. Version 1.0.0 is
-> based on the WFDB format as written by WFDB C up to version 10.7,
-> and as found in published databases. Where it deliberately differs
-> from the WFDB Application Guide or from WFDB C, the differences and
-> the reasons for them are listed in
+> **Status:** Version 1.0.0, released on 23 December 2026. It is based
+> on the WFDB format as written by WFDB C up to version 10.7, and as
+> found in published databases. Where it deliberately differs from the
+> WFDB Application Guide or from WFDB C, the differences and the
+> reasons for them are listed in
 > [Differences from the WFDB Application Guide](./appendices/differences.md).
 > See [GOVERNANCE.md](../GOVERNANCE.md) for how the specification is
 > changed and released.
