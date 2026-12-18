@@ -1,8 +1,8 @@
 {
   "name": "WFDB Python",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "url": "https://github.com/MIT-LCP/wfdb-python",
-  "date": "2026-12-07",
+  "date": "2026-12-15",
   "results": [
     {
       "case": "annotation-definitions",

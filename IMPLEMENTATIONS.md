@@ -19,7 +19,7 @@ Some differences are deliberate choices of the specification, listed
 in
 [Differences from the WFDB Application Guide](./spec/appendices/differences.md).
 
-| Feature                                                                                         | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.2.0 |
+| Feature                                                                                         | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.3.0 |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
 | [Header file syntax](./spec/encodings/header-files.md#structure)                                | ✅ Yes                                           | ✅ Yes                                                      |
 | [Values of fields not given](./spec/model/signals.md#signal-fields)                             | ⚠️ Partly                                        | ✅ Yes                                                      |
@@ -50,7 +50,7 @@ in
 
 ## WFDB C 10.7.0
 
-Tested on 2026-12-07.
+Tested on 2026-12-15.
 
 Test cases that did not give the expected values:
 
@@ -63,8 +63,8 @@ Test cases that did not give the expected values:
 - [`header-zero-date`](./tests/records/header-zero-date) (failed)
   - `setbasetime: incorrect time format, '0:0:0 0/0/0'`
 
-## WFDB Python 6.2.0
+## WFDB Python 6.3.0
 
-Tested on 2026-12-07.
+Tested on 2026-12-15.
 
 Every test case gives the expected values.
