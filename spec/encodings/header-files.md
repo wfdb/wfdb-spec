@@ -215,9 +215,7 @@ d1.7001 8 100 10 0 -69 15626 0 ECG signal 1
 
 This is record 7001 of the AHA Database. Each signal is stored in its
 own file, in format 8 (first differences). The signal names contain
-spaces. In the version of this example in the WFDB Application Guide,
-the file names include directories, which this specification does not
-allow.
+spaces.
 
 ### Multi-segment Record with a Fixed Layout
 
