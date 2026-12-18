@@ -1,5 +1,5 @@
 {
-  "description": "Decimal numbers with no digits before or after the decimal point, and with an exponent.",
+  "description": "Decimal numbers with no digits before or after the decimal point, and with an exponent. The record gives its number of frames, so the checksum of 0 is given.",
   "spec": [
     "spec/encodings/header-files.md#numbers"
   ],
@@ -29,7 +29,7 @@
       "adc_resolution": 12,
       "adc_zero": 0,
       "initial_value": 0,
-      "checksum": null,
+      "checksum": 0,
       "block_size": 0,
       "name": "a"
     }
