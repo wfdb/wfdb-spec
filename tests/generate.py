@@ -312,7 +312,8 @@ def header_zero_date():
 def header_number_forms():
     return {
         "description": "Decimal numbers with no digits before or after the "
-        "decimal point, and with an exponent.",
+        "decimal point, and with an exponent. The record gives its number "
+        "of frames, so the checksum of 0 is given.",
         "spec": ["spec/encodings/header-files.md#numbers"],
         "files": {
             "numforms.hea": header(
@@ -341,7 +342,7 @@ def header_number_forms():
                     "adc_resolution": 12,
                     "adc_zero": 0,
                     "initial_value": 0,
-                    "checksum": None,
+                    "checksum": 0,
                     "block_size": 0,
                     "name": "a",
                 }
