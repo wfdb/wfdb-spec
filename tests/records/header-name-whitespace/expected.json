@@ -1,5 +1,5 @@
 {
-  "description": "A signal name followed by a space, which is not part of it.",
+  "description": "A signal name followed by a space, which writers must not write, and which readers remove.",
   "spec": [
     "spec/model/signals.md#name"
   ],

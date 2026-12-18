@@ -31,13 +31,13 @@
       "adc_gain": 3.0,
       "baseline": 0,
       "units": "mV",
-      "description": "II"
+      "name": "II"
     },
     {
       "adc_gain": 3.0,
       "baseline": 1,
       "units": "mV",
-      "description": "V"
+      "name": "V"
     }
   ],
   "comments": [],

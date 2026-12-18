@@ -104,8 +104,8 @@ A sample value _v_ is converted to physical units as (_v_ − baseline)
 ### Units
 
 The physical units of the signal, such as `mV`, `mmHg` or `degC`. It
-MUST NOT be empty, and MUST NOT contain whitespace or control
-characters.
+MUST NOT be empty, and MUST NOT contain whitespace or
+[control characters](#name).
 
 ### ADC Resolution
 
@@ -169,5 +169,10 @@ writers SHOULD use 0.
 
 The name of the signal, such as `MLII` or `ABP`. The WFDB Application
 Guide calls it the signal description. It MUST NOT contain control
-characters. Whitespace at the start or end is not part of the name,
-and an empty name is the same as no name.
+characters, and MUST NOT start or end with whitespace. Readers MUST
+remove any whitespace at the start or end of a name, and treat an
+empty name as no name.
+
+Control characters are the characters in the Unicode general category
+Cc: U+0000 to U+001F, and U+007F to U+009F. Whitespace is spaces and
+tabs.

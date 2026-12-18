@@ -41,13 +41,13 @@
       "adc_gain": 200.0,
       "baseline": 0,
       "units": "mV",
-      "description": "II"
+      "name": "II"
     },
     {
       "adc_gain": 10.0,
       "baseline": 100,
       "units": "mmHg",
-      "description": "ABP"
+      "name": "ABP"
     }
   ],
   "comments": [],
