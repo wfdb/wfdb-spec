@@ -31,3 +31,6 @@ Changes to the WFDB specification are listed here. Versions follow
 - Defined which decimal numbers header files can give, allowed base
   times to any precision, and required writers not to write a date
   with a day, month or year of 0.
+- Made the ADC resolution unknown when it is not given, instead of a
+  value that depends on the format, since the format does not
+  determine the resolution of the converter.
