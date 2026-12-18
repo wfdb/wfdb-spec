@@ -34,6 +34,7 @@ Encodings:
 - [Header Files](./encodings/header-files.md)
 - [Signal Files](./encodings/signal-files.md)
 - [Annotation Files](./encodings/annotation-files.md)
+- [Record Archives](./encodings/record-archives.md)
 
 Other:
 
