@@ -26,7 +26,7 @@
       "adc_gain": null,
       "baseline": 0,
       "units": "mV",
-      "adc_resolution": 12,
+      "adc_resolution": null,
       "adc_zero": 0,
       "initial_value": 0,
       "checksum": null,

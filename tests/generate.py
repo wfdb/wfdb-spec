@@ -574,7 +574,7 @@ def header_signal_defaults():
                     "adc_gain": None,
                     "baseline": 0,
                     "units": "mV",
-                    "adc_resolution": 12,
+                    "adc_resolution": None,
                     "adc_zero": 0,
                     "initial_value": 0,
                     "checksum": None,
