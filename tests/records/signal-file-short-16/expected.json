@@ -1,0 +1,11 @@
+{
+  "description": "The record gives 5 frames, but its format 16 signal file holds only 3. Readers should report an error.",
+  "spec": [
+    "spec/encodings/signal-files.md#layout"
+  ],
+  "features": [
+    "record-length"
+  ],
+  "record": "short16",
+  "error": "the signal file holds fewer frames than the record"
+}

@@ -48,8 +48,12 @@ If the record's
 [number of frames](../model/records.md#number-of-frames) is given, a
 signal file MUST hold at least that many frames (plus any skewed
 samples), and readers SHOULD report a signal file that holds fewer.
+Such a reader MAY also return the frames before the end of the file.
 Writers SHOULD NOT write data after the last frame, and readers MUST
 ignore any data after it.
+
+If the number of frames is not given, the record ends with the last
+frame that every signal file holds in full.
 
 ## Invalid Samples
 

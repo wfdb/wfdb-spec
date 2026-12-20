@@ -44,6 +44,7 @@ what `generate.py` writes.
 | `samples`     | The samples of each signal, at the signal's own sampling frequency, from frame 0.       |
 | `annotator`   | For an annotation case, the annotator name of the annotation file to read.              |
 | `annotations` | The annotations, other than definition annotations and null annotations.                |
+| `error`       | For a damaged record that a reader should report, what is wrong with it.                |
 
 A key that is left out is not tested by the case. For example, the
 case for header syntax leaves out `comments`, since readers may return
@@ -71,6 +72,8 @@ Other details:
   `null` if the file does not give one, and `custom_types`, the types
   defined in the file. Annotation times are in ticks of the file's
   time resolution, or in frames if it gives none.
+- A case with `error` has no other values to compare. A reader passes
+  it by reporting an error, rather than returning the record.
 - A case without `samples` tests only the header file. It has no
   signal files, so a reader that cannot open a record without them
   should be given empty files.
@@ -96,6 +99,10 @@ implementation supports.
   files (formats 508, 516 and 524) store samples without compression,
   so that `generate.py` can write them with the standard library, and
   have FLAC blocks that do not line up with WFDB frames.
+- **Record length:** signal files that hold fewer frames than the
+  record gives, in formats 16 and 212, or more, and records that do
+  not give their number of frames, with one signal file or two of
+  different lengths.
 - **Multi-segment records:** fixed and variable layouts, including a
   null segment, a segment that lacks a signal, and conversion to the
   layout segment's ADC gains where samples fall exactly halfway

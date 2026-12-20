@@ -94,7 +94,9 @@ int main(int argc, char **argv) {
                si[i].initval, si[i].cksum, si[i].bsize, si[i].fmt, si[i].spf);
     }
     printf("], \"samples\": [");
-    if (nsig && nframes > 0) {
+    /* Read the number of frames, or to the end of the signal files if the
+       record does not give it. */
+    if (nsig) {
         int total = 0;
         for (i = 0; i < nsig; i++) total += si[i].spf;
         WFDB_Sample *v = malloc(total * sizeof *v);
@@ -102,7 +104,8 @@ int main(int argc, char **argv) {
         size_t *len = calloc(nsig, sizeof *len);
         FILE **f = calloc(nsig, sizeof *f);
         for (i = 0; i < nsig; i++) f[i] = open_memstream(&out[i], &len[i]);
-        for (long long t = 0; t < nframes && getframe(v) >= 0; t++) {
+        for (long long t = 0; (nframes <= 0 || t < nframes) && getframe(v) >= 0;
+             t++) {
             int k = 0;
             for (i = 0; i < nsig; i++)
                 for (int j = 0; j < si[i].spf; j++, k++) {
