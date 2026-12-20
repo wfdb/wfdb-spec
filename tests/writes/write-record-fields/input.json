@@ -1,0 +1,49 @@
+{
+  "description": "A base time with milliseconds, a base date, a sampling frequency that is not an integer, and signal names with spaces.",
+  "spec": [
+    "spec/model/records.md#record-fields",
+    "spec/encodings/header-files.md#times-and-dates",
+    "spec/model/signals.md#name"
+  ],
+  "features": [
+    "write-header",
+    "write-base-time-and-date"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 128.5,
+    "base_time": "13:05:00.250",
+    "base_date": "1994-12-09"
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "ECG lead II"
+    },
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "ECG V5"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6
+    ]
+  ]
+}

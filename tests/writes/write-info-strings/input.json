@@ -1,0 +1,35 @@
+{
+  "description": "Comments, written as info strings, including one with spaces at the start and a # in it.",
+  "spec": [
+    "spec/encodings/header-files.md#comment-lines"
+  ],
+  "features": [
+    "write-info-strings"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 250.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "I"
+    }
+  ],
+  "comments": [
+    "Age: 58  Sex: M",
+    "  indented, with a # in it",
+    "last"
+  ],
+  "samples": [
+    [
+      1,
+      2,
+      3
+    ]
+  ]
+}

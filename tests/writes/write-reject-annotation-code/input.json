@@ -1,0 +1,30 @@
+{
+  "description": "An annotation of type 50, a reserved code.",
+  "spec": [
+    "spec/encodings/annotation-files.md#words"
+  ],
+  "features": [
+    "write-refusals"
+  ],
+  "record": "rec",
+  "annotator": "atr",
+  "annotations": [
+    {
+      "time": 10,
+      "type": 1,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 20,
+      "type": 50,
+      "subtype": 0,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    }
+  ],
+  "error": "codes 50 to 58 are reserved"
+}

@@ -1,0 +1,32 @@
+{
+  "description": "A sampling frequency of 0.",
+  "spec": [
+    "spec/model/records.md#sampling-frequency"
+  ],
+  "features": [
+    "write-refusals"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 0.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "I"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      1,
+      2,
+      3
+    ]
+  ],
+  "error": "the sampling frequency must be greater than zero"
+}

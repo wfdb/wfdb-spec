@@ -38,9 +38,11 @@ jobs:
           make -C lib install
       - name: Build the adapter
         run: |
-          cc -Wall -o dump tests/adapters/wfdb-c/dump.c \
-            -I"$HOME/wfdb/include" -L"$HOME/wfdb/lib" -L"$HOME/wfdb/lib64" -lwfdb \
-            -Wl,-rpath,"$HOME/wfdb/lib" -Wl,-rpath,"$HOME/wfdb/lib64"
+          for program in dump write; do
+            cc -Wall -o "$program" "tests/adapters/wfdb-c/$program.c" \
+              -I"$HOME/wfdb/include" -L"$HOME/wfdb/lib" -L"$HOME/wfdb/lib64" -lwfdb \
+              -Wl,-rpath,"$HOME/wfdb/lib" -Wl,-rpath,"$HOME/wfdb/lib64"
+          done
       - name: Run the test records
         run: |
           python3 tests/report.py run --name "WFDB C" \
