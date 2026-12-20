@@ -5,9 +5,11 @@ Usage:
 
     adapter.py record DIRECTORY RECORD
     adapter.py annotations DIRECTORY RECORD ANNOTATOR
+    adapter.py write DIRECTORY < input.json
 
 Prints what WFDB Python reads, in the form described in
-tests/adapters/README.md.
+tests/adapters/README.md, or writes what input.json describes with
+wfdb.wrsamp or wfdb.wrann.
 
 WFDB Python leaves some fields as None when a header file does not give
 them, and applies its own defaults when it uses them. These fields are
@@ -18,6 +20,7 @@ Multi-segment samples are read in digital units, including conversion
 to the layout calibration for variable-layout records.
 """
 
+import datetime
 import json
 import os
 import sys
@@ -185,8 +188,64 @@ def read_annotations(path, annotator):
     return result
 
 
+def unsupported(message):
+    print(message, file=sys.stderr)
+    sys.exit(3)
+
+
+def write(directory, given):
+    if "annotations" in given:
+        anns = given["annotations"]
+        wfdb.wrann(
+            given["record"],
+            given["annotator"],
+            np.array([a["time"] for a in anns]),
+            label_store=np.array([a["type"] for a in anns]),
+            subtype=np.array([a["subtype"] for a in anns]),
+            chan=np.array([a["channel"] for a in anns]),
+            num=np.array([a["number"] for a in anns]),
+            aux_note=[a["aux"] or "" for a in anns],
+            write_dir=directory,
+        )
+        return
+    signals = given["signals"]
+    if any(s["file_name"] != given["record"] + ".dat" for s in signals):
+        unsupported("wrsamp writes every signal to RECORD.dat")
+    header = given["header"]
+    samples = np.array(
+        [
+            [INVALID[str(s["format"])] if v is None else v for v in values]
+            for s, values in zip(signals, given["samples"], strict=True)
+        ],
+        dtype=np.int64,
+    ).T
+    base_time = header.get("base_time")
+    base_date = header.get("base_date")
+    wfdb.wrsamp(
+        given["record"],
+        fs=header["sampling_frequency"],
+        units=[s["units"] for s in signals],
+        sig_name=[s["name"] for s in signals],
+        d_signal=samples,
+        fmt=[str(s["format"]) for s in signals],
+        adc_gain=[s["adc_gain"] for s in signals],
+        baseline=[s["baseline"] for s in signals],
+        comments=given["comments"] or None,
+        base_time=datetime.time.fromisoformat(base_time) if base_time else None,
+        base_date=datetime.date.fromisoformat(base_date) if base_date else None,
+        write_dir=directory,
+    )
+
+
 def main():
     warnings.simplefilter("ignore")
+    if sys.argv[1] == "write":
+        try:
+            write(sys.argv[2], json.load(sys.stdin))
+        except Exception as e:
+            print(f"{type(e).__name__}: {e}", file=sys.stderr)
+            sys.exit(1)
+        return
     command, directory, record, *rest = sys.argv[1:]
     path = os.path.join(directory, record)
     try:

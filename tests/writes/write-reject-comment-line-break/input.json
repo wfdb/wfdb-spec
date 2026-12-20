@@ -1,0 +1,34 @@
+{
+  "description": "A comment with a line break, which cannot be written as one comment line.",
+  "spec": [
+    "spec/encodings/header-files.md#comment-lines"
+  ],
+  "features": [
+    "write-refusals"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 250.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "I"
+    }
+  ],
+  "comments": [
+    "first line\nsecond line"
+  ],
+  "samples": [
+    [
+      1,
+      2,
+      3
+    ]
+  ],
+  "error": "a comment cannot contain a line break"
+}

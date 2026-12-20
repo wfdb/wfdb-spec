@@ -1,0 +1,32 @@
+{
+  "description": "A signal name with a control character.",
+  "spec": [
+    "spec/model/signals.md#name"
+  ],
+  "features": [
+    "write-refusals"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 250.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "I\u0007"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      1,
+      2,
+      3
+    ]
+  ],
+  "error": "a signal name must not contain control characters"
+}

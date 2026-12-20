@@ -48,3 +48,7 @@ Changes to the WFDB specification are listed here. Versions follow
   baselines a description of WFDB C, until its meaning is defined.
 - Required readers to apply custom type definitions that are not
   inside a table of definitions, as WFDB C does.
+- Added write cases, which test that writers write records and
+  annotation files that follow the specification, and refuse values
+  that it does not allow, and a writing table to the implementation
+  report.

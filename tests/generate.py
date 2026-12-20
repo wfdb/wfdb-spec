@@ -29,6 +29,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RECORDS = HERE / "records"
+WRITES = HERE / "writes"
 
 # The value that represents an invalid sample in each format.
 INVALID = {
@@ -53,11 +54,18 @@ FLAC_BITS = {508: 8, 516: 16, 524: 24}
 DEFAULT_RES = {80: 8, 160: 16, 212: 12, 310: 10, 311: 10, 508: 8, 516: 16, 524: 24}
 
 CASES = []
+WRITE_CASES = []
 
 
 def case(func):
     """Register a function that returns a test case."""
     CASES.append(func)
+    return func
+
+
+def write_case(func):
+    """Register a function that returns a write test case."""
+    WRITE_CASES.append(func)
     return func
 
 
@@ -1518,6 +1526,297 @@ def annotation_definition_outside_table():
     }
 
 
+# --- Write cases --------------------------------------------------------
+
+# Each write case gives what a writer is asked to write, in the form of
+# expected.json. A writer passes it by writing files that follow the
+# specification and hold those values, or, for a case with an error, by
+# refusing to write them.
+
+
+def write_signal(fmt, gain=200.0, baseline=0, units="mV", name=None, file=None):
+    return {
+        "file_name": file or "rec.dat",
+        "format": fmt,
+        "adc_gain": gain,
+        "baseline": baseline,
+        "units": units,
+        "name": name,
+    }
+
+
+def write_record(
+    description, spec, signals, samples, *, record="rec", header=None, **extra
+):
+    return {
+        "description": description,
+        "spec": spec,
+        "record": record,
+        "header": {"sampling_frequency": 250.0, **(header or {})},
+        "signals": signals,
+        "comments": extra.pop("comments", []),
+        "samples": samples,
+        **extra,
+    }
+
+
+def range_samples(fmt, bits):
+    """The largest and smallest values a format stores, and an invalid sample."""
+    top = 2 ** (bits - 1) - 1
+    return [0, top, -top, 1, -1, None, 100 % top]
+
+
+def write_amplitude_case(fmt, bits):
+    samples = range_samples(fmt, bits)
+    return write_record(
+        f"One signal in format {fmt}, with the largest and smallest values "
+        "the format stores, and an invalid sample.",
+        [f"spec/encodings/signal-files.md#format-{fmt}"],
+        [write_signal(fmt, name="I")],
+        [samples],
+    )
+
+
+@write_case
+def write_format16():
+    case = write_record(
+        "Two signals in format 16, with different gains, baselines and units, "
+        "the largest and smallest values, and an invalid sample.",
+        ["spec/encodings/signal-files.md#format-16", "spec/model/signals.md"],
+        [
+            write_signal(16, 200.0, 0, "mV", "II"),
+            write_signal(16, 1000.0, -5, "mmHg", "ABP"),
+        ],
+        [
+            [0, 32767, -32767, 10, None, -10],
+            [-5, 995, 5, -32767, 32767, 0],
+        ],
+    )
+    return case
+
+
+@write_case
+def write_format24():
+    return write_amplitude_case(24, 24)
+
+
+@write_case
+def write_format32():
+    return write_amplitude_case(32, 32)
+
+
+@write_case
+def write_format80():
+    return write_amplitude_case(80, 8)
+
+
+@write_case
+def write_format212():
+    return write_record(
+        "One signal in format 212, with an odd number of samples, the largest "
+        "and smallest values the format stores, and an invalid sample.",
+        ["spec/encodings/signal-files.md#format-212"],
+        [write_signal(212, name="I")],
+        [[0, 2047, -2047, 1, None]],
+    )
+
+
+@write_case
+def write_format212_two_signals():
+    return write_record(
+        "Two signals in format 212, in one signal file.",
+        ["spec/encodings/signal-files.md#format-212"],
+        [write_signal(212, name="I"), write_signal(212, name="II")],
+        [[0, 2047, -2047, 5], [-1, 1, None, 7]],
+    )
+
+
+@write_case
+def write_record_fields():
+    return write_record(
+        "A base time with milliseconds, a base date, a sampling frequency "
+        "that is not an integer, and signal names with spaces.",
+        [
+            "spec/model/records.md#record-fields",
+            "spec/encodings/header-files.md#times-and-dates",
+            "spec/model/signals.md#name",
+        ],
+        [write_signal(16, name="ECG lead II"), write_signal(16, name="ECG V5")],
+        [[1, 2, 3], [4, 5, 6]],
+        header={
+            "sampling_frequency": 128.5,
+            "base_time": "13:05:00.250",
+            "base_date": "1994-12-09",
+        },
+    )
+
+
+@write_case
+def write_info_strings():
+    return write_record(
+        "Comments, written as info strings, including one with spaces at the "
+        "start and a # in it.",
+        ["spec/encodings/header-files.md#comment-lines"],
+        [write_signal(16, name="I")],
+        [[1, 2, 3]],
+        comments=["Age: 58  Sex: M", "  indented, with a # in it", "last"],
+    )
+
+
+@write_case
+def write_annotations():
+    anns = [
+        annotation(10, 1),
+        annotation(400, 5),
+        annotation(400, 28, channel=1, aux="(AFIB"),
+        annotation(5000, 1, channel=1),
+        annotation(5000, 1, channel=2, number=3),
+        annotation(5200, 14, subtype=2),
+        annotation(100000, 1, subtype=5, channel=255, number=127, aux="ab"),
+    ]
+    return {
+        "description": "Annotations with times more than 1023 apart, subtypes, "
+        "channels and numbers, and auxiliary information of odd and even "
+        "lengths.",
+        "spec": [
+            "spec/encodings/annotation-files.md#annotations",
+            "spec/model/annotations.md#annotation-fields",
+        ],
+        "record": "rec",
+        "annotator": "atr",
+        "annotations": anns,
+    }
+
+
+@write_case
+def write_annotations_negative_fields():
+    return {
+        "description": "Annotations with negative subtypes and numbers, which "
+        "are stored as signed 8-bit integers.",
+        "spec": ["spec/encodings/annotation-files.md#num-chn-and-sub"],
+        "record": "rec",
+        "annotator": "atr",
+        "annotations": [
+            annotation(10, 1, subtype=-1),
+            annotation(20, 1, number=-2),
+            annotation(30, 14, subtype=-128, number=-128),
+        ],
+    }
+
+
+def reject_case(description, spec, error, **changes):
+    case = write_record(
+        description, spec, [write_signal(16, name="I")], [[1, 2, 3]]
+    )
+    for key, value in changes.items():
+        if key == "record":
+            case["signals"][0]["file_name"] = value + ".dat"
+        if key in ("units", "name"):
+            case["signals"][0][key] = value
+        elif key == "sampling_frequency":
+            case["header"][key] = value
+        else:
+            case[key] = value
+    case["error"] = error
+    return case
+
+
+RECORD_NAMES = "spec/model/records.md#record-names"
+
+
+@write_case
+def write_reject_name_hyphen():
+    return reject_case(
+        "A record name that starts with a hyphen.",
+        [RECORD_NAMES],
+        "a record name must not start with a hyphen",
+        record="-rec",
+    )
+
+
+@write_case
+def write_reject_name_long():
+    return reject_case(
+        "A record name of 51 characters.",
+        [RECORD_NAMES],
+        "a record name must be at most 50 characters long",
+        record="r" * 51,
+    )
+
+
+@write_case
+def write_reject_name_non_ascii():
+    return reject_case(
+        "A record name with a letter that is not ASCII.",
+        [RECORD_NAMES],
+        "a record name must contain only ASCII letters, digits, _ and -",
+        record="r\u00e9c",
+    )
+
+
+@write_case
+def write_reject_sampling_frequency():
+    return reject_case(
+        "A sampling frequency of 0.",
+        ["spec/model/records.md#sampling-frequency"],
+        "the sampling frequency must be greater than zero",
+        sampling_frequency=0.0,
+    )
+
+
+@write_case
+def write_reject_units_empty():
+    return reject_case(
+        "Empty units.",
+        ["spec/model/signals.md#units"],
+        "units must not be empty",
+        units="",
+    )
+
+
+@write_case
+def write_reject_units_space():
+    return reject_case(
+        "Units with a space.",
+        ["spec/model/signals.md#units"],
+        "units must not contain whitespace",
+        units="m V",
+    )
+
+
+@write_case
+def write_reject_signal_name_control():
+    return reject_case(
+        "A signal name with a control character.",
+        ["spec/model/signals.md#name"],
+        "a signal name must not contain control characters",
+        name="I\u0007",
+    )
+
+
+@write_case
+def write_reject_comment_line_break():
+    return reject_case(
+        "A comment with a line break, which cannot be written as one comment "
+        "line.",
+        ["spec/encodings/header-files.md#comment-lines"],
+        "a comment cannot contain a line break",
+        comments=["first line\nsecond line"],
+    )
+
+
+@write_case
+def write_reject_annotation_code():
+    return {
+        "description": "An annotation of type 50, a reserved code.",
+        "spec": ["spec/encodings/annotation-files.md#words"],
+        "record": "rec",
+        "annotator": "atr",
+        "annotations": [annotation(10, 1), annotation(20, 50)],
+        "error": "codes 50 to 58 are reserved",
+    }
+
+
 # --- Features -----------------------------------------------------------
 
 # The features of the specification that the test cases cover, with a
@@ -1637,6 +1936,59 @@ CASE_FEATURES = {
 }
 
 
+# The writing features that the write cases cover.
+WRITE_FEATURES = {
+    "write-header": (
+        "Header files",
+        "spec/encodings/header-files.md",
+    ),
+    "write-base-time-and-date": (
+        "Base time and date",
+        "spec/encodings/header-files.md#times-and-dates",
+    ),
+    "write-info-strings": (
+        "Info strings",
+        "spec/encodings/header-files.md#comment-lines",
+    ),
+    "write-format-16": ("Format 16", "spec/encodings/signal-files.md#format-16"),
+    "write-format-24": ("Format 24", "spec/encodings/signal-files.md#format-24"),
+    "write-format-32": ("Format 32", "spec/encodings/signal-files.md#format-32"),
+    "write-format-80": ("Format 80", "spec/encodings/signal-files.md#format-80"),
+    "write-format-212": ("Format 212", "spec/encodings/signal-files.md#format-212"),
+    "write-invalid-samples": (
+        "Invalid samples",
+        "spec/encodings/signal-files.md#invalid-samples",
+    ),
+    "write-annotations": ("Annotation files", "spec/encodings/annotation-files.md"),
+    "write-refusals": (
+        "Refusing values the specification does not allow",
+        "spec/conformance.md#writers",
+    ),
+}
+
+WRITE_CASE_FEATURES = {
+    "write-format16": ["write-header", "write-format-16", "write-invalid-samples"],
+    "write-format24": ["write-format-24", "write-invalid-samples"],
+    "write-format32": ["write-format-32", "write-invalid-samples"],
+    "write-format80": ["write-format-80", "write-invalid-samples"],
+    "write-format212": ["write-format-212", "write-invalid-samples"],
+    "write-format212-two-signals": ["write-format-212", "write-invalid-samples"],
+    "write-record-fields": ["write-header", "write-base-time-and-date"],
+    "write-info-strings": ["write-info-strings"],
+    "write-annotations": ["write-annotations"],
+    "write-annotations-negative-fields": ["write-annotations"],
+    "write-reject-name-hyphen": ["write-refusals"],
+    "write-reject-name-long": ["write-refusals"],
+    "write-reject-name-non-ascii": ["write-refusals"],
+    "write-reject-sampling-frequency": ["write-refusals"],
+    "write-reject-units-empty": ["write-refusals"],
+    "write-reject-units-space": ["write-refusals"],
+    "write-reject-signal-name-control": ["write-refusals"],
+    "write-reject-comment-line-break": ["write-refusals"],
+    "write-reject-annotation-code": ["write-refusals"],
+}
+
+
 # --- Main ---------------------------------------------------------------
 
 
@@ -1662,6 +2014,26 @@ def write(directory):
             f.write("\n")
 
 
+def write_writes(directory):
+    for func in WRITE_CASES:
+        name = func.__name__.replace("_", "-")
+        data = func()
+        features = WRITE_CASE_FEATURES[name]
+        if not set(features) <= set(WRITE_FEATURES):
+            raise ValueError(f"{name}: unknown features {features}")
+        path = directory / name
+        path.mkdir(parents=True)
+        data = {
+            "description": data.pop("description"),
+            "spec": data.pop("spec"),
+            "features": features,
+            **data,
+        }
+        with open(path / "input.json", "w") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
+
+
 def same_tree(a, b):
     cmp = filecmp.dircmp(a, b)
     if cmp.left_only or cmp.right_only or cmp.funny_files:
@@ -1681,14 +2053,26 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "records"
         write(out)
+        writes = Path(tmp) / "writes"
+        write_writes(writes)
         if args.check:
-            if not RECORDS.exists() or not same_tree(out, RECORDS):
-                sys.exit("tests/records is out of date: run tests/generate.py")
-            print(f"{len(CASES)} test cases are up to date")
+            for generated, path in ((out, RECORDS), (writes, WRITES)):
+                if not path.exists() or not same_tree(generated, path):
+                    sys.exit(
+                        f"tests/{path.name} is out of date: run tests/generate.py"
+                    )
+            print(
+                f"{len(CASES)} test cases and {len(WRITE_CASES)} write cases "
+                "are up to date"
+            )
             return
-        shutil.rmtree(RECORDS, ignore_errors=True)
-        shutil.copytree(out, RECORDS)
-    print(f"Wrote {len(CASES)} test cases to {RECORDS.relative_to(HERE.parent)}")
+        for generated, path in ((out, RECORDS), (writes, WRITES)):
+            shutil.rmtree(path, ignore_errors=True)
+            shutil.copytree(generated, path)
+    print(
+        f"Wrote {len(CASES)} test cases to {RECORDS.relative_to(HERE.parent)} "
+        f"and {len(WRITE_CASES)} write cases to {WRITES.relative_to(HERE.parent)}"
+    )
 
 
 if __name__ == "__main__":

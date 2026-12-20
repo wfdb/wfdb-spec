@@ -1,0 +1,34 @@
+{
+  "description": "One signal in format 212, with an odd number of samples, the largest and smallest values the format stores, and an invalid sample.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-212"
+  ],
+  "features": [
+    "write-format-212",
+    "write-invalid-samples"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 250.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 212,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "I"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      2047,
+      -2047,
+      1,
+      null
+    ]
+  ]
+}

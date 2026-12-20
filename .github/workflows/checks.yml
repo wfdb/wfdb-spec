@@ -36,6 +36,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python3 tests/generate.py --check
+      - run: python3 tests/check.py
 
   links:
     name: Links within the repository

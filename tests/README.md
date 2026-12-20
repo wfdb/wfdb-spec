@@ -2,12 +2,14 @@
 
 This directory holds small WFDB records, each paired with the values
 that a reader conforming to the [specification](../spec/README.md)
-should produce from it. They can be used to test WFDB software, and to
-check that the specification says what it means to say.
+should produce from it, and [write cases](#write-cases), which
+describe records that a writer should write. They can be used to test
+WFDB software, and to check that the specification says what it means
+to say.
 
-The test records are informative. Where a test record and the
-specification disagree, the specification is correct, and the test
-record should be fixed.
+The test records and write cases are informative. Where one of them
+and the specification disagree, the specification is correct, and the
+test should be fixed.
 
 ## Layout
 
@@ -111,11 +113,50 @@ implementation supports.
   channels and numbers, auxiliary information, a time resolution, and
   custom types.
 
+## Write Cases
+
+Each directory in [`writes`](./writes) is one write case, written by
+`generate.py`. It holds an `input.json` file that describes a record
+or an annotation file, with the keys of `expected.json`: `record`,
+`header`, `signals`, `comments` and `samples` for a record, or
+`record`, `annotator` and `annotations` for an annotation file. Each
+signal gives only its file name, format, ADC gain, baseline, units and
+name, and the header only the sampling frequency and, if known, the
+base time and date. A writer may choose the other fields.
+
+A writer passes a case by writing files that follow the specification
+and hold the values of `input.json`. [`check.py`](./check.py) reads
+the files directly from the specification, using only the Python
+standard library, so that the result does not depend on any
+implementation. It checks the syntax of the header file and the
+requirements that the specification places on its values, reads the
+samples from the signal files and compares them with the checksums,
+and checks that an annotation file uses no reserved codes, has zero
+padding bytes and ends with an end of file word. The values read are
+then compared with `input.json`.
+
+A case with `error` describes values that cannot be written as given,
+such as a record name that starts with a hyphen. A writer passes it by
+refusing to write them. Writing them would make files that do not
+follow the specification, and writing other values in their place
+would lose what was asked for.
+
+The write cases cover header files (record and signal fields, base
+times and dates, and info strings), formats 16, 24, 32, 80 and 212
+with the largest and smallest values and invalid samples, annotation
+files (SKIP words, subtypes, channels, numbers and auxiliary
+information), and refusing record names, sampling frequencies, units,
+signal names, comments and annotation codes that the specification
+does not allow.
+
+`python3 tests/check.py` checks that `check.py` reads the test records
+as expected, and runs with the other checks on each pull request.
+
 ## Implementations
 
 [`IMPLEMENTATIONS.md`](../IMPLEMENTATIONS.md) shows which features
 each WFDB implementation supports. It is written by
 [`report.py`](./report.py) from the results of running each
-implementation on the test records, using an
+implementation on the test records and write cases, using an
 [adapter](./adapters/README.md) for each implementation. A scheduled
 workflow updates it, and opens a pull request when the results change.

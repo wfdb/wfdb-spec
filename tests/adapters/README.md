@@ -13,11 +13,12 @@ compares its output with the expected values.
 
 ## Interface
 
-`report.py` runs an adapter in one of two ways:
+`report.py` runs an adapter in one of three ways:
 
 ```sh
 ADAPTER record DIRECTORY RECORD
 ADAPTER annotations DIRECTORY RECORD ANNOTATOR
+ADAPTER write DIRECTORY < input.json
 ```
 
 `DIRECTORY` is a copy of the test case, without `expected.json`.
@@ -37,6 +38,14 @@ The adapter exits with:
   such as a signal format, with a message on standard error, or
 - any other status if reading failed, with a message on standard
   error.
+
+To write, the adapter reads a [write case](../README.md#write-cases)
+from standard input, and writes the record or annotation file it
+describes into `DIRECTORY` with the implementation. It prints nothing,
+and exits with 0 if it wrote the files, 3 if the implementation cannot
+write something the case needs, or any other status if the
+implementation refused to write them or failed. It should pass the
+values to the implementation as given, and not check them itself.
 
 An adapter converts the implementation's results to the form of
 `expected.json`, but should not correct them. Where an implementation

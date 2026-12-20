@@ -1,0 +1,36 @@
+{
+  "description": "One signal in format 24, with the largest and smallest values the format stores, and an invalid sample.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-24"
+  ],
+  "features": [
+    "write-format-24",
+    "write-invalid-samples"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 250.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 24,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "I"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      8388607,
+      -8388607,
+      1,
+      -1,
+      null,
+      100
+    ]
+  ]
+}

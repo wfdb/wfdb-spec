@@ -5,9 +5,12 @@ Usage:
 
     adapter.py DUMP record DIRECTORY RECORD
     adapter.py DUMP annotations DIRECTORY RECORD ANNOTATOR
+    adapter.py DUMP write DIRECTORY < input.json
 
 DUMP is the program compiled from dump.c. This adapter runs it, and
 converts what it prints to the form described in tests/adapters/README.md.
+To write, it runs the program compiled from write.c, which must be in the
+same directory as DUMP and named `write`, with the values of input.json.
 
 WFDB C represents some values differently from the
 specification, and these are converted:
@@ -48,7 +51,69 @@ def base_time_and_date(text):
     return time, date
 
 
+def text(value):
+    """Escape a value for write.c."""
+    value = "" if value is None else str(value)
+    return value.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
+def write_input(given):
+    """Convert input.json to the input of write.c."""
+    lines = []
+    if "annotations" in given:
+        lines.append(["A", given["record"], given["annotator"]])
+        for a in given["annotations"]:
+            lines.append(
+                ["N", a["time"], a["type"], a["subtype"], a["channel"], a["number"]]
+                + ([a["aux"]] if a["aux"] else [])
+            )
+    else:
+        header = given["header"]
+        base = ""
+        if header.get("base_time"):
+            base = header["base_time"]
+            if header.get("base_date"):
+                y, m, d = header["base_date"].split("-")
+                base += f" {d}/{m}/{y}"
+        lines.append(["R", given["record"], repr(header["sampling_frequency"]), base])
+        for s in given["signals"]:
+            gain = s["adc_gain"] if s["adc_gain"] is not None else 0
+            lines.append(
+                [
+                    "S",
+                    s["file_name"],
+                    s["format"],
+                    repr(gain),
+                    s["baseline"],
+                    s["units"],
+                    s["name"],
+                ]
+            )
+        for c in given["comments"]:
+            lines.append(["C", c])
+        for frame in zip(*given["samples"], strict=True):
+            lines.append(["V"] + ["I" if v is None else v for v in frame])
+    return "".join("\t".join(text(x) for x in line) + "\n" for line in lines)
+
+
+def write(dump, directory):
+    program = os.path.join(os.path.dirname(os.path.abspath(dump)), "write")
+    proc = subprocess.run(
+        [program],
+        input=write_input(json.load(sys.stdin)),
+        cwd=directory,
+        env={**os.environ, "WFDB": "."},
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0 or proc.stderr.strip():
+        fail(proc.stderr.strip() or "WFDB C could not write the record")
+
+
 def main():
+    if sys.argv[2] == "write":
+        write(sys.argv[1], sys.argv[3])
+        return
     dump, command, directory, record, *rest = sys.argv[1:]
     proc = subprocess.run(
         [os.path.abspath(dump), record, *rest],

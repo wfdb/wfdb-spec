@@ -1,0 +1,36 @@
+{
+  "description": "One signal in format 32, with the largest and smallest values the format stores, and an invalid sample.",
+  "spec": [
+    "spec/encodings/signal-files.md#format-32"
+  ],
+  "features": [
+    "write-format-32",
+    "write-invalid-samples"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 250.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 32,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "I"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      2147483647,
+      -2147483647,
+      1,
+      -1,
+      null,
+      100
+    ]
+  ]
+}

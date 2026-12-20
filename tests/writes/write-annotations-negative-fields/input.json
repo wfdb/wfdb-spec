@@ -1,0 +1,37 @@
+{
+  "description": "Annotations with negative subtypes and numbers, which are stored as signed 8-bit integers.",
+  "spec": [
+    "spec/encodings/annotation-files.md#num-chn-and-sub"
+  ],
+  "features": [
+    "write-annotations"
+  ],
+  "record": "rec",
+  "annotator": "atr",
+  "annotations": [
+    {
+      "time": 10,
+      "type": 1,
+      "subtype": -1,
+      "channel": 0,
+      "number": 0,
+      "aux": null
+    },
+    {
+      "time": 20,
+      "type": 1,
+      "subtype": 0,
+      "channel": 0,
+      "number": -2,
+      "aux": null
+    },
+    {
+      "time": 30,
+      "type": 14,
+      "subtype": -128,
+      "channel": 0,
+      "number": -128,
+      "aux": null
+    }
+  ]
+}
