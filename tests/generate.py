@@ -1045,6 +1045,126 @@ def byte_offset():
     }
 
 
+def length_case(name, fmt, files, header_frames, *, description, expected_frames):
+    """Return a case whose signal files hold more or fewer frames than the header.
+
+    `files` holds the samples of the signals in each signal file, one
+    signal per file unless a file holds several. `header_frames` is the
+    number of frames in the record line, or None to leave it out, and
+    `expected_frames` the number of frames a reader returns, or None if
+    it should report an error.
+    """
+    record = f"{name} {sum(len(f) for f in files)} 250"
+    if header_frames is not None:
+        record += f" {header_frames}"
+    lines = [record]
+    fields = []
+    data = {}
+    n = 0
+    for i, signals in enumerate(files):
+        file = f"{name}_{i}.dat" if len(files) > 1 else f"{name}.dat"
+        nframes = len(signals[0])
+        for samples in signals:
+            # The checksum covers the frames of the record, when it gives them
+            counted = samples if header_frames is None else samples[:header_frames]
+            line, f = signal(
+                file, fmt, samples, cksum=checksum(stored(fmt, counted)), name=f"s{n}"
+            )
+            lines.append(line)
+            fields.append(f)
+            n += 1
+        stream = interleave(
+            [stored(fmt, x) for x in signals], [1] * len(signals), nframes
+        )
+        data[file] = encode(fmt, stream)
+    expected = {
+        "record": name,
+        "header": record_fields(name, frames=header_frames),
+        "signals": fields,
+        "comments": [],
+    }
+    if expected_frames is None:
+        expected = {
+            "record": name,
+            "error": "the signal file holds fewer frames than the record",
+        }
+    else:
+        expected["samples"] = [
+            samples[:expected_frames] for signals in files for samples in signals
+        ]
+    return {
+        "description": description,
+        "spec": ["spec/encodings/signal-files.md#layout"],
+        "files": {f"{name}.hea": header(lines), **data},
+        "expected": expected,
+    }
+
+
+@case
+def signal_file_short_16():
+    return length_case(
+        "short16",
+        16,
+        [[[1, 2, 3], [10, 20, 30]]],
+        5,
+        description="The record gives 5 frames, but its format 16 signal file "
+        "holds only 3. Readers should report an error.",
+        expected_frames=None,
+    )
+
+
+@case
+def signal_file_short_212():
+    return length_case(
+        "short212",
+        212,
+        [[[1, 2, 3], [10, 20, 30]]],
+        5,
+        description="The record gives 5 frames, but its format 212 signal file "
+        "holds only 3. Readers should report an error.",
+        expected_frames=None,
+    )
+
+
+@case
+def signal_file_extra_data():
+    return length_case(
+        "extra",
+        16,
+        [[[1, 2, 3, 4, 5], [10, 20, 30, 40, 50]]],
+        3,
+        description="The record gives 3 frames, and its signal file holds 5. "
+        "Readers ignore the data after frame 2.",
+        expected_frames=3,
+    )
+
+
+@case
+def signal_file_unknown_length():
+    return length_case(
+        "nolength",
+        16,
+        [[[1, 2, 3, 4], [10, 20, 30, 40]]],
+        None,
+        description="The record does not give its number of frames, so it ends "
+        "where its signal file ends, after 4 frames.",
+        expected_frames=4,
+    )
+
+
+@case
+def signal_file_unknown_length_two_files():
+    return length_case(
+        "nolength2",
+        16,
+        [[[1, 2, 3, 4]], [[10, 20, 30]]],
+        None,
+        description="The record does not give its number of frames, and its two "
+        "signal files hold 4 and 3 frames, so it ends after 3 frames.",
+        expected_frames=3,
+    )
+
+
 # --- Multi-segment cases ------------------------------------------------
 
 
@@ -1444,6 +1564,10 @@ FEATURES = {
     ),
     "skew": ("Skew", "spec/model/signals.md#skew"),
     "byte-offset": ("Byte offset", "spec/model/signals.md#byte-offset"),
+    "record-length": (
+        "Signal files longer or shorter than the record",
+        "spec/encodings/signal-files.md#layout",
+    ),
     "fixed-layout": (
         "Multi-segment records, fixed layout",
         "spec/model/multi-segment-records.md#fixed-layout",
@@ -1499,6 +1623,11 @@ CASE_FEATURES = {
     "samples-per-frame": ["samples-per-frame"],
     "skew": ["skew"],
     "byte-offset": ["byte-offset"],
+    "signal-file-short-16": ["record-length"],
+    "signal-file-short-212": ["record-length"],
+    "signal-file-extra-data": ["record-length"],
+    "signal-file-unknown-length": ["record-length"],
+    "signal-file-unknown-length-two-files": ["record-length"],
     "multi-segment-fixed": ["fixed-layout"],
     "multi-segment-variable": ["variable-layout", "null-segments"],
     "multi-segment-variable-rounding": ["variable-layout"],

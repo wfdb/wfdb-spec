@@ -62,6 +62,12 @@ def main():
     if "checksum" in proc.stderr:
         fail(proc.stderr.strip())
     got = json.loads(proc.stdout)
+    # WFDB C reports a signal file that ends before the number of frames
+    # only on standard error, after returning the frames before it. Cases
+    # that test only the header have empty signal files, from which no
+    # frames are read, so those are not reported.
+    if "unexpected EOF" in proc.stderr and any(got["samples"]):
+        fail(proc.stderr.strip())
 
     if command == "annotations":
         print(

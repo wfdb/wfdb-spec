@@ -37,6 +37,10 @@ Changes to the WFDB specification are listed here. Versions follow
 - Defined the time of each sample, required multi-segment records to
   give their number of frames, and required signal files to hold at
   least the number of frames, with any data after them ignored.
+- Defined where a record ends when its number of frames is not given,
+  allowed readers to return the frames before the end of a signal file
+  that is too short, and added test records for signal files that are
+  too short, too long, or have no number of frames.
 - Did not allow whitespace at the start or end of signal names, and
   defined control characters. Required the signals of variable-layout
   records to be named, with unique names in the layout segment, and

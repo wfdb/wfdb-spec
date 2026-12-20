@@ -137,6 +137,15 @@ def run_case(adapter, case):
         message = proc.stderr.strip().replace(str(tmp) + "/", "")
         if proc.returncode == UNSUPPORTED:
             return {**result, "status": "unsupported", "messages": [message]}
+        if "error" in expected:
+            # The case is damaged, and a reader should report it
+            if proc.returncode != 0:
+                return {**result, "status": "pass", "messages": []}
+            return {
+                **result,
+                "status": "differs",
+                "messages": [f"expected an error ({expected['error']}), got values"],
+            }
         if proc.returncode != 0:
             return {**result, "status": "error", "messages": [message or "failed"]}
         try:
