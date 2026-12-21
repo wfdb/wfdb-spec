@@ -2,7 +2,7 @@
   "name": "WFDB Python",
   "version": "6.3.0",
   "url": "https://github.com/MIT-LCP/wfdb-python",
-  "date": "2026-12-18",
+  "date": "2026-12-21",
   "results": [
     {
       "case": "annotation-definition-outside-table",
@@ -299,8 +299,10 @@
       "features": [
         "default-values"
       ],
-      "status": "pass",
-      "messages": []
+      "status": "differs",
+      "messages": [
+        "signals[0].adc_resolution: expected null, got 12"
+      ]
     },
     {
       "case": "header-syntax",
@@ -352,9 +354,239 @@
       "messages": []
     },
     {
+      "case": "signal-file-extra-data",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-short-16",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-short-212",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-unknown-length",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-unknown-length-two-files",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
       "case": "skew",
       "features": [
         "skew"
+      ],
+      "status": "pass",
+      "messages": []
+    }
+  ],
+  "write_results": [
+    {
+      "case": "write-annotations",
+      "features": [
+        "write-annotations"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-annotations-negative-fields",
+      "features": [
+        "write-annotations"
+      ],
+      "status": "error",
+      "messages": [
+        "ValueError: The 'num' field must only contain non-negative integers up to 127"
+      ]
+    },
+    {
+      "case": "write-format16",
+      "features": [
+        "write-header",
+        "write-format-16",
+        "write-invalid-samples"
+      ],
+      "status": "differs",
+      "messages": [
+        "signal 0: checksum 32768 is not a signed 16-bit integer (should be -32768)"
+      ]
+    },
+    {
+      "case": "write-format212",
+      "features": [
+        "write-format-212",
+        "write-invalid-samples"
+      ],
+      "status": "differs",
+      "messages": [
+        "signal 0: checksum 63489 is not a signed 16-bit integer (should be -2047)"
+      ]
+    },
+    {
+      "case": "write-format212-two-signals",
+      "features": [
+        "write-format-212",
+        "write-invalid-samples"
+      ],
+      "status": "differs",
+      "messages": [
+        "signal 1: checksum 63495 is not a signed 16-bit integer (should be -2041)"
+      ]
+    },
+    {
+      "case": "write-format24",
+      "features": [
+        "write-format-24",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format32",
+      "features": [
+        "write-format-32",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format80",
+      "features": [
+        "write-format-80",
+        "write-invalid-samples"
+      ],
+      "status": "differs",
+      "messages": [
+        "signal 0: checksum 65508 is not a signed 16-bit integer (should be -28)"
+      ]
+    },
+    {
+      "case": "write-info-strings",
+      "features": [
+        "write-info-strings"
+      ],
+      "status": "differs",
+      "messages": [
+        "comments: expected [\"Age: 58  Sex: M\", \"  indented, with a # in it\", \"last\"], got [\" Age: 58  Sex: M\", \"   indented, with a # in it\", \" last\"]"
+      ]
+    },
+    {
+      "case": "write-record-fields",
+      "features": [
+        "write-header",
+        "write-base-time-and-date"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-reject-annotation-code",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-reject-comment-line-break",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a comment cannot contain a line break), but wrote it",
+        "a line after the signal lines: 'second line'",
+        "comments: expected [\"first line\\nsecond line\"], got [\" first line\"]"
+      ]
+    },
+    {
+      "case": "write-reject-name-hyphen",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a record name must not start with a hyphen), but wrote it",
+        "invalid record name: '-rec'"
+      ]
+    },
+    {
+      "case": "write-reject-name-long",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a record name must be at most 50 characters long), but wrote it",
+        "invalid record name: 'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr'"
+      ]
+    },
+    {
+      "case": "write-reject-name-non-ascii",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a record name must contain only ASCII letters, digits, _ and -), but wrote it",
+        "invalid record name: 'r\u00e9c'"
+      ]
+    },
+    {
+      "case": "write-reject-sampling-frequency",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-reject-signal-name-control",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-reject-units-empty",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (units must not be empty), but wrote it",
+        "signal 0: invalid units ''"
+      ]
+    },
+    {
+      "case": "write-reject-units-space",
+      "features": [
+        "write-refusals"
       ],
       "status": "pass",
       "messages": []

@@ -4,20 +4,22 @@
 > [`tests/results`](./tests/results). Do not edit it by hand.
 
 This page shows which features of the WFDB specification each
-implementation reads as the specification describes. It is based on
-the [test records](./tests/README.md), and is updated by a scheduled
-workflow. It is informative: implementations are not required to
-support every feature.
+implementation reads and writes as the specification describes. It is
+based on the [test records and write cases](./tests/README.md), and is
+updated by a scheduled workflow. It is informative: implementations
+are not required to support every feature.
 
 - ✅ Yes: every test of the feature gives the expected values.
 - ⚠️ Partly: some tests of the feature give the expected values.
-- ❌ Differs: the implementation reads the feature, but gives values
-  that differ from the specification.
+- ❌ Differs: the implementation reads or writes the feature, but the
+  values or files differ from the specification.
 - ➖ No: the implementation does not support the feature.
 
 Some differences are deliberate choices of the specification, listed
 in
 [Differences from the WFDB Application Guide](./spec/appendices/differences.md).
+
+## Reading
 
 | Feature                                                                                         | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.3.0 |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
@@ -43,15 +45,32 @@ in
 | [Multiple samples per frame](./spec/model/signals.md#samples-per-frame)                         | ✅ Yes                                           | ✅ Yes                                                      |
 | [Skew](./spec/model/signals.md#skew)                                                            | ✅ Yes                                           | ✅ Yes                                                      |
 | [Byte offset](./spec/model/signals.md#byte-offset)                                              | ✅ Yes                                           | ✅ Yes                                                      |
+| [Signal files longer or shorter than the record](./spec/encodings/signal-files.md#layout)       | ✅ Yes                                           | ✅ Yes                                                      |
 | [Multi-segment records, fixed layout](./spec/model/multi-segment-records.md#fixed-layout)       | ✅ Yes                                           | ✅ Yes                                                      |
 | [Multi-segment records, variable layout](./spec/model/multi-segment-records.md#variable-layout) | ✅ Yes                                           | ✅ Yes                                                      |
 | [Null segments](./spec/model/multi-segment-records.md#null-segments)                            | ✅ Yes                                           | ✅ Yes                                                      |
 | [Annotation files](./spec/encodings/annotation-files.md)                                        | ✅ Yes                                           | ✅ Yes                                                      |
 | [Annotation time resolution and custom types](./spec/encodings/annotation-files.md#definitions) | ✅ Yes                                           | ⚠️ Partly                                                   |
 
+## Writing
+
+| Feature                                                                           | [WFDB C](https://github.com/bemoody/wfdb) 10.7.0 | [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 6.3.0 |
+| --------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
+| [Header files](./spec/encodings/header-files.md)                                  | ✅ Yes                                           | ⚠️ Partly                                                   |
+| [Base time and date](./spec/encodings/header-files.md#times-and-dates)            | ✅ Yes                                           | ✅ Yes                                                      |
+| [Info strings](./spec/encodings/header-files.md#comment-lines)                    | ✅ Yes                                           | ❌ Differs                                                  |
+| [Format 16](./spec/encodings/signal-files.md#format-16)                           | ✅ Yes                                           | ❌ Differs                                                  |
+| [Format 24](./spec/encodings/signal-files.md#format-24)                           | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 32](./spec/encodings/signal-files.md#format-32)                           | ✅ Yes                                           | ✅ Yes                                                      |
+| [Format 80](./spec/encodings/signal-files.md#format-80)                           | ✅ Yes                                           | ❌ Differs                                                  |
+| [Format 212](./spec/encodings/signal-files.md#format-212)                         | ✅ Yes                                           | ❌ Differs                                                  |
+| [Invalid samples](./spec/encodings/signal-files.md#invalid-samples)               | ✅ Yes                                           | ⚠️ Partly                                                   |
+| [Annotation files](./spec/encodings/annotation-files.md)                          | ✅ Yes                                           | ⚠️ Partly                                                   |
+| [Refusing values the specification does not allow](./spec/conformance.md#writers) | ⚠️ Partly                                        | ⚠️ Partly                                                   |
+
 ## WFDB C 10.7.0
 
-Tested on 2026-12-18.
+Tested on 2026-12-21.
 
 Test cases that did not give the expected values:
 
@@ -70,12 +89,52 @@ Test cases that did not give the expected values:
   (differs)
   - `signals[0].adc_resolution: expected null, got 12`
   - `signals[2].adc_resolution: expected null, got 12`
+- [`header-signal-defaults`](./tests/records/header-signal-defaults)
+  (differs)
+  - `signals[0].adc_resolution: expected null, got 12`
 - [`header-zero-date`](./tests/records/header-zero-date) (failed)
   - `setbasetime: incorrect time format, '0:0:0 0/0/0'`
 
+Write cases that did not give the expected values:
+
+- [`write-reject-annotation-code`](./tests/writes/write-reject-annotation-code)
+  (differs)
+  - `expected an error (codes 50 to 58 are reserved), but wrote it`
+  - `reserved code 50 at byte 2`
+  - `annotations: expected 2 items, got 1`
+- [`write-reject-comment-line-break`](./tests/writes/write-reject-comment-line-break)
+  (differs)
+  - `expected an error (a comment cannot contain a line break), but wrote it`
+  - `a line after the signal lines: 'second line'`
+  - `comments: expected ["first line\nsecond line"], got ["first line"]`
+- [`write-reject-name-hyphen`](./tests/writes/write-reject-name-hyphen)
+  (differs)
+  - `expected an error (a record name must not start with a hyphen), but wrote it`
+  - `invalid record name: '-rec'`
+- [`write-reject-name-long`](./tests/writes/write-reject-name-long)
+  (differs)
+  - `expected an error (a record name must be at most 50 characters long), but wrote it`
+  - `invalid record name: 'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr'`
+- [`write-reject-sampling-frequency`](./tests/writes/write-reject-sampling-frequency)
+  (differs)
+  - `expected an error (the sampling frequency must be greater than zero), but wrote it`
+  - `sampling frequency 0 is not above 0`
+- [`write-reject-signal-name-control`](./tests/writes/write-reject-signal-name-control)
+  (differs)
+  - `expected an error (a signal name must not contain control characters), but wrote it`
+  - `signal 0: control character in name 'I\x07'`
+- [`write-reject-units-empty`](./tests/writes/write-reject-units-empty)
+  (differs)
+  - `expected an error (units must not be empty), but wrote it`
+  - `signals[0].units: expected "", got "mV"`
+- [`write-reject-units-space`](./tests/writes/write-reject-units-space)
+  (differs)
+  - `expected an error (units must not contain whitespace), but wrote it`
+  - `signals[0].units: expected "m V", got "m"`
+
 ## WFDB Python 6.3.0
 
-Tested on 2026-12-18.
+Tested on 2026-12-21.
 
 Test cases that did not give the expected values:
 
@@ -98,3 +157,44 @@ Test cases that did not give the expected values:
   - `signals[0].adc_resolution: expected null, got 12`
   - `signals[1].adc_resolution: expected null, got 12`
   - `signals[2].adc_resolution: expected null, got 12`
+- [`header-signal-defaults`](./tests/records/header-signal-defaults)
+  (differs)
+  - `signals[0].adc_resolution: expected null, got 12`
+
+Write cases that did not give the expected values:
+
+- [`write-annotations-negative-fields`](./tests/writes/write-annotations-negative-fields)
+  (failed)
+  - `ValueError: The 'num' field must only contain non-negative integers up to 127`
+- [`write-format16`](./tests/writes/write-format16) (differs)
+  - `signal 0: checksum 32768 is not a signed 16-bit integer (should be -32768)`
+- [`write-format212`](./tests/writes/write-format212) (differs)
+  - `signal 0: checksum 63489 is not a signed 16-bit integer (should be -2047)`
+- [`write-format212-two-signals`](./tests/writes/write-format212-two-signals)
+  (differs)
+  - `signal 1: checksum 63495 is not a signed 16-bit integer (should be -2041)`
+- [`write-format80`](./tests/writes/write-format80) (differs)
+  - `signal 0: checksum 65508 is not a signed 16-bit integer (should be -28)`
+- [`write-info-strings`](./tests/writes/write-info-strings) (differs)
+  - `comments: expected ["Age: 58  Sex: M", "  indented, with a # in it", "last"], got [" Age: 58  Sex: M", "   indented, with a # in it", " last"]`
+- [`write-reject-comment-line-break`](./tests/writes/write-reject-comment-line-break)
+  (differs)
+  - `expected an error (a comment cannot contain a line break), but wrote it`
+  - `a line after the signal lines: 'second line'`
+  - `comments: expected ["first line\nsecond line"], got [" first line"]`
+- [`write-reject-name-hyphen`](./tests/writes/write-reject-name-hyphen)
+  (differs)
+  - `expected an error (a record name must not start with a hyphen), but wrote it`
+  - `invalid record name: '-rec'`
+- [`write-reject-name-long`](./tests/writes/write-reject-name-long)
+  (differs)
+  - `expected an error (a record name must be at most 50 characters long), but wrote it`
+  - `invalid record name: 'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr'`
+- [`write-reject-name-non-ascii`](./tests/writes/write-reject-name-non-ascii)
+  (differs)
+  - `expected an error (a record name must contain only ASCII letters, digits, _ and -), but wrote it`
+  - `invalid record name: 'réc'`
+- [`write-reject-units-empty`](./tests/writes/write-reject-units-empty)
+  (differs)
+  - `expected an error (units must not be empty), but wrote it`
+  - `signal 0: invalid units ''`
