@@ -2,7 +2,7 @@
   "name": "WFDB C",
   "version": "10.7.0",
   "url": "https://github.com/bemoody/wfdb",
-  "date": "2026-12-18",
+  "date": "2026-12-21",
   "results": [
     {
       "case": "annotation-definition-outside-table",
@@ -296,8 +296,10 @@
       "features": [
         "default-values"
       ],
-      "status": "pass",
-      "messages": []
+      "status": "differs",
+      "messages": [
+        "signals[0].adc_resolution: expected null, got 12"
+      ]
     },
     {
       "case": "header-syntax",
@@ -351,12 +353,240 @@
       "messages": []
     },
     {
+      "case": "signal-file-extra-data",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-short-16",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-short-212",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-unknown-length",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "signal-file-unknown-length-two-files",
+      "features": [
+        "record-length"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
       "case": "skew",
       "features": [
         "skew"
       ],
       "status": "pass",
       "messages": []
+    }
+  ],
+  "write_results": [
+    {
+      "case": "write-annotations",
+      "features": [
+        "write-annotations"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-annotations-negative-fields",
+      "features": [
+        "write-annotations"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format16",
+      "features": [
+        "write-header",
+        "write-format-16",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format212",
+      "features": [
+        "write-format-212",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format212-two-signals",
+      "features": [
+        "write-format-212",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format24",
+      "features": [
+        "write-format-24",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format32",
+      "features": [
+        "write-format-32",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-format80",
+      "features": [
+        "write-format-80",
+        "write-invalid-samples"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-info-strings",
+      "features": [
+        "write-info-strings"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-record-fields",
+      "features": [
+        "write-header",
+        "write-base-time-and-date"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-reject-annotation-code",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (codes 50 to 58 are reserved), but wrote it",
+        "reserved code 50 at byte 2",
+        "annotations: expected 2 items, got 1"
+      ]
+    },
+    {
+      "case": "write-reject-comment-line-break",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a comment cannot contain a line break), but wrote it",
+        "a line after the signal lines: 'second line'",
+        "comments: expected [\"first line\\nsecond line\"], got [\"first line\"]"
+      ]
+    },
+    {
+      "case": "write-reject-name-hyphen",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a record name must not start with a hyphen), but wrote it",
+        "invalid record name: '-rec'"
+      ]
+    },
+    {
+      "case": "write-reject-name-long",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a record name must be at most 50 characters long), but wrote it",
+        "invalid record name: 'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr'"
+      ]
+    },
+    {
+      "case": "write-reject-name-non-ascii",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-reject-sampling-frequency",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (the sampling frequency must be greater than zero), but wrote it",
+        "sampling frequency 0 is not above 0"
+      ]
+    },
+    {
+      "case": "write-reject-signal-name-control",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (a signal name must not contain control characters), but wrote it",
+        "signal 0: control character in name 'I\\x07'"
+      ]
+    },
+    {
+      "case": "write-reject-units-empty",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (units must not be empty), but wrote it",
+        "signals[0].units: expected \"\", got \"mV\""
+      ]
+    },
+    {
+      "case": "write-reject-units-space",
+      "features": [
+        "write-refusals"
+      ],
+      "status": "differs",
+      "messages": [
+        "expected an error (units must not contain whitespace), but wrote it",
+        "signals[0].units: expected \"m V\", got \"m\""
+      ]
     }
   ]
 }
