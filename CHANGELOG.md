@@ -2,9 +2,9 @@
 
 Changes to the WFDB specification are listed here. Versions follow
 [Semantic Versioning](https://semver.org), as described in
-[#27](https://github.com/wfdb/wfdb-spec/issues/27).
+[GOVERNANCE.md](./GOVERNANCE.md#versions).
 
-## Unreleased
+## 1.0.0 (2026-12-23)
 
 - Rewrote the specification from the WFDB Application Guide and the
   behaviour of WFDB C 10.7, in the structure of a data model (records,
