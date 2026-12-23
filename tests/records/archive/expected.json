@@ -1,0 +1,72 @@
+{
+  "description": "A record in a record archive: its header file and a format 16 signal file, stored uncompressed.",
+  "spec": [
+    "spec/encodings/record-archives.md#contents"
+  ],
+  "features": [
+    "record-archives"
+  ],
+  "record": "archive.wfdb",
+  "header": {
+    "record_name": "archive",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 6,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "archive.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 0,
+      "checksum": -32768,
+      "block_size": 0,
+      "name": "signal 0"
+    },
+    {
+      "file_name": "archive.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 0,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 32766,
+      "checksum": -32761,
+      "block_size": 0,
+      "name": "signal 1"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      1,
+      -1,
+      32767,
+      -32767,
+      null
+    ],
+    [
+      32766,
+      null,
+      -32766,
+      100,
+      -100,
+      7
+    ]
+  ]
+}

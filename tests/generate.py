@@ -24,6 +24,7 @@ import shutil
 import struct
 import sys
 import tempfile
+import zlib
 from fractions import Fraction
 from pathlib import Path
 
@@ -1676,6 +1677,180 @@ if len([f for f in CASES if f.__name__.startswith("json_")]) != len(JSON_CASES):
     raise ValueError("a case in JSON_CASES does not exist")
 
 
+# --- Record archive cases -----------------------------------------------
+
+# The date of every file in an archive, 1 January 1980, the earliest
+# date that a ZIP file can give, in MS-DOS form.
+ZIP_DATE = (0 << 9) | (1 << 5) | 1
+
+
+def encode_zip(files, *, zip64=False):
+    """Encode a ZIP file with every file stored uncompressed.
+
+    `files` is a list of (name, content) pairs, where a name ending in
+    `/` is a directory, with empty content. With `zip64`, every file and
+    the end of the central directory use the ZIP64 extensions, even
+    though nothing is large enough to need them.
+    """
+    version = 45 if zip64 else 20
+    out = bytearray()
+    central = bytearray()
+    for name, content in files:
+        encoded = name.encode("ascii")
+        crc = zlib.crc32(content)
+        size = len(content)
+        offset = len(out)
+        attributes = 0x10 if name.endswith("/") else 0
+        if zip64:
+            local_extra = struct.pack("<HHQQ", 1, 16, size, size)
+            central_extra = struct.pack("<HHQQQ", 1, 24, size, size, offset)
+            size32 = offset32 = 0xFFFFFFFF
+        else:
+            local_extra = central_extra = b""
+            size32, offset32 = size, offset
+        out += struct.pack(
+            "<IHHHHHIIIHH",
+            0x04034B50,
+            version,
+            0,
+            0,
+            0,
+            ZIP_DATE,
+            crc,
+            size32,
+            size32,
+            len(encoded),
+            len(local_extra),
+        )
+        out += encoded + local_extra + content
+        central += struct.pack(
+            "<IHHHHHHIIIHHHHHII",
+            0x02014B50,
+            version,
+            version,
+            0,
+            0,
+            0,
+            ZIP_DATE,
+            crc,
+            size32,
+            size32,
+            len(encoded),
+            len(central_extra),
+            0,
+            0,
+            0,
+            attributes,
+            offset32,
+        )
+        central += encoded + central_extra
+    start = len(out)
+    out += central
+    count = len(files)
+    if zip64:
+        end64 = len(out)
+        out += struct.pack(
+            "<IQHHIIQQQQ",
+            0x06064B50,
+            44,
+            version,
+            version,
+            0,
+            0,
+            count,
+            count,
+            len(central),
+            start,
+        )
+        out += struct.pack("<IIQI", 0x07064B50, 0, end64, 1)
+        out += struct.pack(
+            "<IHHHHIIH", 0x06054B50, 0, 0, 0xFFFF, 0xFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0
+        )
+    else:
+        out += struct.pack(
+            "<IHHHHIIH", 0x06054B50, 0, 0, count, count, len(central), start, 0
+        )
+    return bytes(out)
+
+
+def archive_case(data, *, description, spec, extra=(), zip64=False):
+    """Put the files of a case in a record archive named after its record."""
+    expected = data["expected"]
+    record = expected["record"]
+    files = list(data["files"].items()) + list(extra)
+    return {
+        "description": description,
+        "spec": spec,
+        "files": {f"{record}.wfdb": encode_zip(files, zip64=zip64)},
+        "expected": {**expected, "record": f"{record}.wfdb"},
+    }
+
+
+def archive_record(name):
+    return amplitude_case(16, range_signals(16, 16), name=name, description="", spec=[])
+
+
+@case
+def archive():
+    return archive_case(
+        archive_record("archive"),
+        description="A record in a record archive: its header file and a "
+        "format 16 signal file, stored uncompressed.",
+        spec=["spec/encodings/record-archives.md#contents"],
+    )
+
+
+@case
+def archive_multi_segment():
+    return archive_case(
+        multi_segment_variable(),
+        description="The variable-layout record of multi-segment-variable "
+        "in a record archive, with the header files of the record, its "
+        "layout segment and its segments, and their signal files.",
+        spec=["spec/encodings/record-archives.md#contents"],
+    )
+
+
+@case
+def archive_annotations():
+    return archive_case(
+        annotations(),
+        description="The annotation file of the annotations case, read from "
+        "a record archive that holds it with its record.",
+        spec=["spec/encodings/record-archives.md#contents"],
+    )
+
+
+@case
+def archive_extra_files():
+    other = header(["archive_extra 1 500 2", "other.dat 16 100 16 0 0 0 0 x"])
+    return archive_case(
+        archive_record("archive_extra"),
+        description="A record archive that also holds files that readers "
+        "must ignore: a text file, and directories with files in them, one "
+        "of them a header file with the record's name.",
+        spec=["spec/encodings/record-archives.md#contents"],
+        extra=[
+            ("README.txt", b"Not part of the record.\n"),
+            ("__MACOSX/", b""),
+            ("__MACOSX/._archive_extra.hea", bytes(range(32))),
+            ("old/", b""),
+            ("old/archive_extra.hea", other),
+        ],
+    )
+
+
+@case
+def archive_zip64():
+    return archive_case(
+        archive_record("archive_zip64"),
+        description="A record archive that uses the ZIP64 extensions for "
+        "every file and for the end of its central directory.",
+        spec=["spec/encodings/record-archives.md#format"],
+        zip64=True,
+    )
+
+
 # --- Write cases --------------------------------------------------------
 
 # Each write case gives what a writer is asked to write, in the form of
@@ -1741,6 +1916,21 @@ def write_format16():
             [0, 32767, -32767, 10, None, -10],
             [-5, 995, 5, -32767, 32767, 0],
         ],
+    )
+    return case
+
+
+@write_case
+def write_archive():
+    case = write_record(
+        "Two signals in format 16, in a record archive.",
+        ["spec/encodings/record-archives.md", "spec/conformance.md#writers"],
+        [
+            write_signal(16, 200.0, 0, "mV", "II"),
+            write_signal(16, 1000.0, -5, "mmHg", "ABP"),
+        ],
+        [[0, 32767, -32767, 10, None, -10], [-5, 995, 5, -32767, 32767, 0]],
+        archive=True,
     )
     return case
 
@@ -2035,6 +2225,7 @@ FEATURES = {
         "spec/encodings/annotation-files.md#definitions",
     ),
     "json-headers": ("JSON header files", "spec/encodings/header-files-json.md"),
+    "record-archives": ("Record archives", "spec/encodings/record-archives.md"),
 }
 
 # The features that each test case covers.
@@ -2084,6 +2275,11 @@ CASE_FEATURES = {
     "annotations": ["annotations"],
     "annotation-definitions": ["annotation-definitions"],
     "annotation-definition-outside-table": ["annotation-definitions"],
+    "archive": ["record-archives"],
+    "archive-multi-segment": ["record-archives"],
+    "archive-annotations": ["record-archives"],
+    "archive-extra-files": ["record-archives"],
+    "archive-zip64": ["record-archives"],
 }
 # The JSON versions of cases test only JSON header files, so that an
 # implementation that does not read them still supports the features of
@@ -2116,6 +2312,7 @@ WRITE_FEATURES = {
         "spec/encodings/signal-files.md#invalid-samples",
     ),
     "write-annotations": ("Annotation files", "spec/encodings/annotation-files.md"),
+    "write-archives": ("Record archives", "spec/encodings/record-archives.md"),
     "write-refusals": (
         "Refusing values the specification does not allow",
         "spec/conformance.md#writers",
@@ -2133,6 +2330,7 @@ WRITE_CASE_FEATURES = {
     "write-info-strings": ["write-info-strings"],
     "write-annotations": ["write-annotations"],
     "write-annotations-negative-fields": ["write-annotations"],
+    "write-archive": ["write-archives"],
     "write-reject-name-hyphen": ["write-refusals"],
     "write-reject-name-long": ["write-refusals"],
     "write-reject-name-non-ascii": ["write-refusals"],

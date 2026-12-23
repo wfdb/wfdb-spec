@@ -128,6 +128,11 @@ implementation supports.
   byte offsets, a record that does not give its number of frames, and
   multi-segment records with both layouts. Cases that test only the
   classic encoding, such as its syntax, are not copied.
+- **Record archives:** a record, a variable-layout record with its
+  segments, and an annotation file, each in a record archive, an
+  archive that also holds files readers must ignore, and an archive
+  that uses the ZIP64 extensions. The `record` of these cases is the
+  name of the archive, such as `archive.wfdb`.
 
 ## Write Cases
 
@@ -140,6 +145,10 @@ signal gives only its file name, format, ADC gain, baseline, units and
 name, and the header only the sampling frequency and, if known, the
 base time and date. A writer may choose the other fields.
 
+A case with `"archive": true` asks for the record to be written in a
+[record archive](../spec/encodings/record-archives.md),
+`<record>.wfdb`, rather than in a directory.
+
 A writer passes a case by writing files that follow the specification
 and hold the values of `input.json`. [`check.py`](./check.py) reads
 the files directly from the specification, using only the Python
@@ -148,8 +157,10 @@ implementation. It checks the syntax of the header file and the
 requirements that the specification places on its values, reads the
 samples from the signal files and compares them with the checksums,
 and checks that an annotation file uses no reserved codes, has zero
-padding bytes and ends with an end of file word. The values read are
-then compared with `input.json`.
+padding bytes and ends with an end of file word. For a record archive,
+it also checks that every file is stored uncompressed, at the top
+level, with no name repeated. The values read are then compared with
+`input.json`.
 
 A case with `error` describes values that cannot be written as given,
 such as a record name that starts with a hyphen. A writer passes it by
@@ -161,9 +172,9 @@ The write cases cover header files (record and signal fields, base
 times and dates, and info strings), formats 16, 24, 32, 80 and 212
 with the largest and smallest values and invalid samples, annotation
 files (SKIP words, subtypes, channels, numbers and auxiliary
-information), and refusing record names, sampling frequencies, units,
-signal names, comments and annotation codes that the specification
-does not allow.
+information), record archives, and refusing record names, sampling
+frequencies, units, signal names, comments and annotation codes that
+the specification does not allow.
 
 `python3 tests/check.py` checks that `check.py` reads the test records
 as expected, and runs with the other checks on each pull request.

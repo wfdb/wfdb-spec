@@ -1,0 +1,52 @@
+{
+  "description": "Two signals in format 16, in a record archive.",
+  "spec": [
+    "spec/encodings/record-archives.md",
+    "spec/conformance.md#writers"
+  ],
+  "features": [
+    "write-archives"
+  ],
+  "record": "rec",
+  "header": {
+    "sampling_frequency": 250.0
+  },
+  "signals": [
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "name": "II"
+    },
+    {
+      "file_name": "rec.dat",
+      "format": 16,
+      "adc_gain": 1000.0,
+      "baseline": -5,
+      "units": "mmHg",
+      "name": "ABP"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      0,
+      32767,
+      -32767,
+      10,
+      null,
+      -10
+    ],
+    [
+      -5,
+      995,
+      5,
+      -32767,
+      32767,
+      0
+    ]
+  ],
+  "archive": true
+}
