@@ -86,8 +86,6 @@ Database, with its reference beat annotations:
 100.atr
 ```
 
-Its header file is the one in the
-[Header Files example](./header-files.md#mit-bih-arrhythmia-database-record-100),
-and names the signal file `100.dat`. Reading the record from the
-archive gives the same samples and annotations as reading it from the
-three files in a directory.
+Its header file names the signal file `100.dat`. Reading the record
+from the archive gives the same samples and annotations as reading it
+from the three files in a directory.
