@@ -47,9 +47,7 @@ Changes are made by pull request. Each kind of change needs:
 | Feature   | A new encoding, container, file format or other addition that implementations need to support, such as a signal format. | A proposal discussed in an issue, then a normative change with examples, test records, and at least one implementation. |
 
 A maintainer who wrote a pull request counts as one of its approvals.
-A normative change by a maintainer therefore needs the approval of one
-other maintainer, and an editorial change by a maintainer can be
-merged by its author. Changes to this document are normative changes.
+Changes to this document are normative changes.
 
 ## Versions
 
