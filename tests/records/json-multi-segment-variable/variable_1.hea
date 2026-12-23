@@ -1,0 +1,35 @@
+{
+  "wfdb_version": "2.0",
+  "record_name": "variable_1",
+  "sampling_frequency": 250,
+  "number_of_frames": 3,
+  "files": [
+    {
+      "name": "variable_1.dat",
+      "format": 16,
+      "block_size": 0,
+      "signals": [
+        {
+          "name": "ABP",
+          "adc_gain": 5,
+          "baseline": 0,
+          "units": "mV",
+          "adc_resolution": 12,
+          "adc_zero": 0,
+          "initial_value": 50,
+          "checksum": -32663
+        },
+        {
+          "name": "II",
+          "adc_gain": 100,
+          "baseline": 10,
+          "units": "mV",
+          "adc_resolution": 12,
+          "adc_zero": 0,
+          "initial_value": 100,
+          "checksum": 330
+        }
+      ]
+    }
+  ]
+}

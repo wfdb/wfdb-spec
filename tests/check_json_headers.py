@@ -22,6 +22,7 @@ from check import (
     base_time,
     check_header,
     header_values,
+    is_json,
     json_header_values,
 )
 
@@ -202,6 +203,18 @@ def main():
             failures.append(f"example {i + 1} does not match: {errors}")
     failures += compare_examples(examples)
 
+    records = 0
+    for path in sorted((ROOT / "tests" / "records").glob("*/*.hea")):
+        if is_json(path.read_bytes()):
+            records += 1
+            errors = [
+                e.message for e in validator.iter_errors(json.loads(path.read_text()))
+            ]
+            if errors:
+                failures.append(
+                    f"{path.parent.name}/{path.name} does not match: {errors}"
+                )
+
     if list(validator.iter_errors(VALID)):
         failures.append("the valid base header does not match")
     for name, header in VALID_CHANGES.items():
@@ -218,6 +231,7 @@ def main():
         sys.exit(1)
     print(
         f"{len(examples)} examples match the schema and the classic examples, "
+        f"{records} JSON header files of the test records match the schema, "
         f"{len(VALID_CHANGES)} valid headers accepted, "
         f"{len(INVALID)} invalid headers rejected"
     )

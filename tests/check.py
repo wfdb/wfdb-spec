@@ -10,6 +10,7 @@ Each function returns what it read, in the form of `expected.json`, and
 a list of the ways in which the files do not follow the specification.
 """
 
+import json
 import re
 import struct
 from pathlib import Path
@@ -199,6 +200,28 @@ def header_values(record, signals, comments, problems):
             problems.append(f"signal {i}: signals of a file are not consecutive")
         seen.add(s["file_name"])
     return {"header": header, "signals": out, "comments": comments}
+
+
+def is_json(data):
+    """Whether a header file is in JSON, from its first character."""
+    return data.lstrip(b"\xef\xbb\xbf").lstrip(b" \t\r\n").startswith(b"{")
+
+
+def read_header_file(path, problems):
+    """Read a single-segment header file in either encoding."""
+    data = path.read_bytes()
+    if is_json(data):
+        try:
+            parsed = json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as e:
+            problems.append(f"invalid JSON header file: {e}")
+            return None
+        if "segments" in parsed:
+            problems.append("the record is a multi-segment record")
+            return None
+        return json_header_values(parsed, problems)
+    parsed = check_header(path, problems)
+    return header_values(*parsed, problems) if parsed else None
 
 
 def json_header_values(data, problems):
@@ -398,10 +421,9 @@ def check_record(directory, record):
     path = Path(directory) / f"{record}.hea"
     if not path.is_file():
         return None, [f"no header file {record}.hea"]
-    parsed = check_header(path, problems)
-    if parsed is None:
+    values = read_header_file(path, problems)
+    if values is None:
         return None, problems
-    values = header_values(*parsed, problems)
     if values["header"]["record_name"] != record:
         problems.append(
             f"the record line names {values['header']['record_name']!r}, not {record!r}"
@@ -541,8 +563,7 @@ def self_test():
             got, problems = check_record(case, record)
         else:
             problems = []
-            parsed = check_header(case / f"{record}.hea", problems)
-            got = header_values(*parsed, problems) if parsed else None
+            got = read_header_file(case / f"{record}.hea", problems)
         diffs = list(problems)
         if got is not None:
             for key in COMPARED:

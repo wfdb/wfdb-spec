@@ -1,0 +1,35 @@
+{
+  "wfdb_version": "2.0",
+  "record_name": "fixed_1",
+  "sampling_frequency": 250,
+  "number_of_frames": 2,
+  "files": [
+    {
+      "name": "fixed_1.dat",
+      "format": 212,
+      "block_size": 0,
+      "signals": [
+        {
+          "name": "I",
+          "adc_gain": 200,
+          "baseline": 0,
+          "units": "mV",
+          "adc_resolution": 12,
+          "adc_zero": 0,
+          "initial_value": 4,
+          "checksum": 9
+        },
+        {
+          "name": "II",
+          "adc_gain": 200,
+          "baseline": 0,
+          "units": "mV",
+          "adc_resolution": 12,
+          "adc_zero": 0,
+          "initial_value": -4,
+          "checksum": -9
+        }
+      ]
+    }
+  ]
+}

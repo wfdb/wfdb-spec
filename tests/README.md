@@ -120,6 +120,14 @@ implementation supports.
 - **Annotation files:** SKIP words forward and back, subtypes,
   channels and numbers, auxiliary information, a time resolution, and
   custom types.
+- **JSON header files:** the cases whose names start with `json-` are
+  copies of other cases, with every header file converted to
+  [JSON](../spec/encodings/header-files-json.md) as its Conversion
+  section describes, and the same expected values. They cover the
+  header file cases, formats 0, 16 and 212, samples per frame, skew,
+  byte offsets, a record that does not give its number of frames, and
+  multi-segment records with both layouts. Cases that test only the
+  classic encoding, such as its syntax, are not copied.
 
 ## Write Cases
 

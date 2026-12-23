@@ -188,6 +188,16 @@ def read_annotations(path, annotator):
     return result
 
 
+def json_header(path):
+    """Whether the record's header file is a JSON header file."""
+    try:
+        with open(path + ".hea", "rb") as f:
+            start = f.read(64)
+    except OSError:
+        return False
+    return start.lstrip(b"\xef\xbb\xbf").lstrip(b" \t\r\n").startswith(b"{")
+
+
 def unsupported(message):
     print(message, file=sys.stderr)
     sys.exit(3)
@@ -248,6 +258,8 @@ def main():
         return
     command, directory, record, *rest = sys.argv[1:]
     path = os.path.join(directory, record)
+    if json_header(path):
+        unsupported("WFDB Python does not read JSON header files")
     try:
         if command == "annotations":
             result = read_annotations(path, rest[0])
