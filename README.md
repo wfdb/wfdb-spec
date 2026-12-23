@@ -47,6 +47,16 @@ values a reader should produce from each, for testing WFDB software.
 specification each WFDB implementation supports, based on these
 records.
 
+## Citing the Specification
+
+To cite the specification, use its DOI,
+[10.5281/zenodo.25547459](https://doi.org/10.5281/zenodo.25547459),
+which always resolves to the latest version. Each version also has its
+own DOI, listed on [Zenodo](https://doi.org/10.5281/zenodo.25547459):
+version 1.0.0 is
+[10.5281/zenodo.25547460](https://doi.org/10.5281/zenodo.25547460).
+[CITATION.cff](./CITATION.cff) gives the authors and other details.
+
 ## Discussions and Issues
 
 We strongly encourage WFDB users to participate in the
