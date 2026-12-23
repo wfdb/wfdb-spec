@@ -4,6 +4,11 @@ Changes to the WFDB specification are listed here. Versions follow
 [Semantic Versioning](https://semver.org), as described in
 [GOVERNANCE.md](./GOVERNANCE.md#versions).
 
+## Unreleased
+
+- Counted a maintainer who wrote a pull request as one of its
+  approvals in [GOVERNANCE.md](./GOVERNANCE.md#changes).
+
 ## 1.0.0 (2026-12-23)
 
 - Rewrote the specification from the WFDB Application Guide and the
