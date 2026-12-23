@@ -32,8 +32,10 @@ what `generate.py` writes.
 [`check_json_headers.py`](./check_json_headers.py) checks that the
 JSON examples in
 [JSON Header Files](../spec/encodings/header-files-json.md) match the
-schema, and that the schema rejects a set of invalid headers. It needs
-the `jsonschema` package.
+schema and give the same values as the classic examples in
+[Header Files](../spec/encodings/header-files.md), and that the schema
+accepts headers that the classic encoding can write and rejects a set
+of invalid headers. It needs the `jsonschema` package.
 
 ## Expected Values
 

@@ -134,6 +134,10 @@ def header_values(record, signals, comments, problems):
         if freq <= 0:
             problems.append(f"sampling frequency {record['freq']} is not above 0")
         header["sampling_frequency"] = freq
+    if record["counter"] is not None:
+        header["counter_frequency"] = float(record["counter"])
+        if record["base"] is not None:
+            header["base_counter_value"] = float(record["base"])
     frames = int(record["frames"]) if record["frames"] else 0
     header["number_of_frames"] = frames or None
     header["base_time"] = base_time(record["time"], problems)
@@ -173,7 +177,12 @@ def header_values(record, signals, comments, problems):
                 "adc_resolution": res,
                 "adc_zero": zero,
                 "initial_value": int(s["init"]) if s["init"] is not None else zero,
-                "checksum": int(s["checksum"]) if s["checksum"] is not None else None,
+                # A checksum of 0 is not given if the number of frames is not
+                "checksum": (
+                    int(s["checksum"])
+                    if s["checksum"] is not None and (frames or int(s["checksum"]))
+                    else None
+                ),
                 "block_size": int(s["block"] or 0),
                 "name": name,
             }
@@ -190,6 +199,57 @@ def header_values(record, signals, comments, problems):
             problems.append(f"signal {i}: signals of a file are not consecutive")
         seen.add(s["file_name"])
     return {"header": header, "signals": out, "comments": comments}
+
+
+def json_header_values(data, problems):
+    """Return the values of a JSON header file, as header_values does.
+
+    Only what the values need is checked here. The JSON Schema in
+    spec/schemas describes the rest.
+    """
+    header = {"record_name": data.get("record_name")}
+    if not RECORD_NAME.fullmatch(header["record_name"] or ""):
+        problems.append(f"invalid record name: {header['record_name']!r}")
+    for key in ("sampling_frequency", "counter_frequency", "base_counter_value"):
+        if key in data:
+            header[key] = float(data[key])
+    header["number_of_frames"] = data.get("number_of_frames")
+    header["base_time"] = base_time(data.get("base_time"), problems)
+    date = data.get("base_date")
+    if date is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        problems.append(f"invalid base date {date!r}")
+    header["base_date"] = date
+    values = {"header": header, "comments": list(data.get("comments", []))}
+    if "segments" in data:
+        values["segments"] = [
+            {"record_name": s.get("record_name"), "length": s["length"]}
+            for s in data["segments"]
+        ]
+        return values
+    out = []
+    for file in data.get("files", []):
+        for s in file["signals"]:
+            zero = s.get("adc_zero", 0)
+            signal = {
+                "format": file["format"],
+                "samples_per_frame": s.get("samples_per_frame", 1),
+                "skew": s.get("skew", 0),
+                "byte_offset": file.get("byte_offset", 0),
+                "adc_gain": float(s["adc_gain"]) if "adc_gain" in s else None,
+                "baseline": s.get("baseline", zero),
+                "units": s.get("units", "mV"),
+                "adc_resolution": s.get("adc_resolution"),
+                "adc_zero": zero,
+                "initial_value": s.get("initial_value", zero),
+                "checksum": s.get("checksum"),
+                "block_size": file.get("block_size", 0),
+                "name": s.get("name"),
+            }
+            if "name" in file:
+                signal = {"file_name": file["name"], **signal}
+            out.append(signal)
+    values["signals"] = out
+    return values
 
 
 def base_time(text, problems):

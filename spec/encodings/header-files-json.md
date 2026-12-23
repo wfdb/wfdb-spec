@@ -84,16 +84,16 @@ The header is an object with these keys:
 | `comments`           | [Comments](../model/records.md#comments)                     | Array of strings       |
 
 A single-segment record has `files`, or neither `files` nor `segments`
-if it has no signals. A multi-segment record has `segments` and
-`number_of_signals`, and no `files`.
+if it has no signals. A multi-segment record has `segments`,
+`number_of_signals` and `number_of_frames`, and no `files`.
 
 Unlike the classic encoding, any field can be given without the
 others. For example, a base time does not need a number of frames.
 
 ### Base Time
 
-A string of the form `HH:MM:SS`, optionally followed by `.` and 1 to 3
-digits of fractional seconds, such as `"13:05:00"` or
+A string of the form `HH:MM:SS`, optionally followed by `.` and one or
+more digits of fractional seconds, such as `"13:05:00"` or
 `"16:57:00.250"`. Hours, minutes and seconds always have two digits.
 
 ### Base Date
@@ -102,8 +102,9 @@ A string of the form `YYYY-MM-DD`, such as `"1989-04-25"`.
 
 ### Comments
 
-Each item of `comments` is one comment, without a leading `#`. A
-comment MUST NOT contain control characters, including line breaks.
+Each item of `comments` is one comment, without the leading `#`. A
+comment MUST NOT contain a carriage return or line feed, since the
+classic encoding writes each comment on one line.
 
 ## Files
 
@@ -125,7 +126,9 @@ file are consecutive and agree on these fields therefore always holds.
 `name` is required, and MUST NOT appear in more than one item of
 `files`, except for signals in [format 0](./signal-files.md#format-0).
 Those have no signal file, so an item with format 0 MUST NOT have a
-`name`.
+`name`. A file name follows the rules of the data model, and MUST NOT
+contain whitespace, which the classic encoding cannot write in a file
+name.
 
 Signals are numbered from 0 in the order in which they appear,
 starting with the signals of the first item of `files`.
@@ -148,8 +151,12 @@ Each item of `signals` is an object with these keys, all optional:
 | `checksum`          | [Checksum](../model/signals.md#checksum)                   | Integer, −32768 to 32767 |
 
 A signal with no `adc_gain` is uncalibrated, and one with no
-`adc_resolution` has the default resolution of its format. The classic
-encoding writes these as 0.
+`adc_resolution` has an unknown ADC resolution. The classic encoding
+writes these as 0.
+
+`name` and `units` follow the rules of the data model: a name MUST NOT
+contain control characters or start or end with whitespace, and units
+MUST NOT be empty or contain whitespace or control characters.
 
 ## Segments
 
@@ -185,8 +192,8 @@ fields, each with the same value. A converter:
   classic time `13:5:0` as `"13:05:00"`, and the classic date
   `25/4/1989` as `"1989-04-25"`;
 - keeps the comments in order. When converting to classic, it writes
-  them as [info strings](./header-files.md#comment-lines), `#`
-  followed by a space and the comment. The position of classic comment
+  them as [info strings](./header-files.md#comment-lines), each `#`
+  followed directly by the comment. The position of classic comment
   lines among the other lines is not kept;
 - leaves out the classic
   [version line](./header-files.md#version-line), which gives the
@@ -200,46 +207,49 @@ given, or write it.
 These are the examples of [Header Files](./header-files.md#examples),
 in JSON.
 
-### MIT-BIH Arrhythmia Database, Record 100
+### Long-Term ST Database, Record s20011
+
+The first lines of the header file, with its first info string:
 
 ```json
 {
   "wfdb_version": "2.0",
-  "record_name": "100",
-  "sampling_frequency": 360,
-  "number_of_frames": 650000,
-  "base_time": "00:00:00",
+  "record_name": "s20011",
+  "sampling_frequency": 250,
+  "number_of_frames": 20594750,
+  "base_time": "17:08:00",
+  "base_date": "1994-12-09",
   "files": [
     {
-      "name": "100.dat",
+      "name": "s20011.dat",
       "format": 212,
       "signals": [
         {
-          "name": "MLII",
+          "name": "ML2",
           "adc_gain": 200,
-          "adc_resolution": 11,
-          "adc_zero": 1024,
-          "initial_value": 995,
-          "checksum": -22131
+          "units": "mV",
+          "adc_resolution": 12,
+          "initial_value": 55,
+          "checksum": -18395
         },
         {
-          "name": "V5",
+          "name": "MV2",
           "adc_gain": 200,
-          "adc_resolution": 11,
-          "adc_zero": 1024,
-          "initial_value": 1011,
-          "checksum": 20052
+          "units": "mV",
+          "adc_resolution": 12,
+          "initial_value": 81,
+          "checksum": 5078
         }
       ]
     }
   ],
-  "comments": ["69 M 1085 1629 x1", "Aldomet, Inderal"]
+  "comments": ["Age: 58  Sex: M"]
 }
 ```
 
-The classic header gives a base time of `0:0:0`, which readers read as
-midnight, and a base date of `0/0/0`, which readers treat as not
-given.
+The classic header gives an ADC zero of 0 and a block size of 0, which
+are the values when not given, so they are left out. The baseline is
+not given in either encoding, so it is equal to the ADC zero.
 
 ### Signals in Separate Files
 
@@ -247,6 +257,7 @@ given.
 {
   "wfdb_version": "2.0",
   "record_name": "7001",
+  "sampling_frequency": 250,
   "number_of_frames": 525000,
   "files": [
     {
@@ -312,8 +323,8 @@ have no file name:
 ```
 
 The classic header writes the ADC gain and ADC resolution of these
-signals as 0, so they are uncalibrated and have the default
-resolution. Its number of frames is given, so its checksums of 0 are
+signals as 0, so they are uncalibrated and their ADC resolution is
+unknown. Its number of frames is given, so its checksums of 0 are
 values, not placeholders.
 
 ### Multi-segment Record with a Variable Layout
@@ -347,8 +358,18 @@ The layout segment, `example-01_layout.hea`:
     {
       "format": 0,
       "signals": [
-        { "name": "II", "adc_gain": 100, "adc_resolution": 10 },
-        { "name": "ABP", "adc_gain": 1, "units": "mmHg" }
+        {
+          "name": "II",
+          "adc_gain": 100,
+          "units": "mV",
+          "adc_resolution": 10
+        },
+        {
+          "name": "ABP",
+          "adc_gain": 1,
+          "units": "mmHg",
+          "adc_resolution": 12
+        }
       ]
     }
   ]
@@ -356,5 +377,5 @@ The layout segment, `example-01_layout.hea`:
 ```
 
 The classic layout header gives a number of frames of 0, which means
-that it is not given, and an ADC resolution of 12 for `ABP`, which is
-the default for format 0, so both are left out.
+that it is not given, so it is left out, and so are its checksums of
+0, which are placeholders for the same reason.
