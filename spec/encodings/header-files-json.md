@@ -173,7 +173,8 @@ A segment with no `record_name` is a
 ## Conversion
 
 Converting a header between the encodings gives a header with the same
-fields, each with the same value. A converter:
+fields, each with the same value, except for the checksum described
+below. A converter:
 
 - keeps the order of signals and segments. Consecutive classic signal
   lines with the same file name become one item of `files`, and each
@@ -187,7 +188,12 @@ fields, each with the same value. A converter:
 - writes, when converting to classic, the placeholder or the value
   when not given for each field that the classic encoding cannot leave
   out because a later field is given, and `~` as the file name of a
-  format 0 signal and the record name of a null segment;
+  format 0 signal and the record name of a null segment. The classic
+  encoding has no placeholder for a checksum that is not given in a
+  record whose number of frames is given, since a checksum of 0 is
+  then a value. If such a signal has a later field, such as a
+  description, a converter writes the checksum of the signal's samples
+  if it can read the signal file, and 0 otherwise;
 - writes times and dates in the form each encoding uses, such as the
   classic time `13:5:0` as `"13:05:00"`, and the classic date
   `25/4/1989` as `"1989-04-25"`;
