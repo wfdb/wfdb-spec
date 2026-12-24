@@ -1,0 +1,69 @@
+{
+  "description": "The byte-offset case, with its header files in JSON.",
+  "spec": [
+    "spec/encodings/header-files-json.md",
+    "spec/model/signals.md#byte-offset"
+  ],
+  "features": [
+    "json-headers"
+  ],
+  "record": "offset",
+  "header": {
+    "record_name": "offset",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": 4,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [
+    {
+      "file_name": "offset.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 8,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 1,
+      "checksum": 10,
+      "block_size": 0,
+      "name": "a"
+    },
+    {
+      "file_name": "offset.dat",
+      "format": 16,
+      "samples_per_frame": 1,
+      "skew": 0,
+      "byte_offset": 8,
+      "adc_gain": 200.0,
+      "baseline": 0,
+      "units": "mV",
+      "adc_resolution": 12,
+      "adc_zero": 0,
+      "initial_value": 10,
+      "checksum": 100,
+      "block_size": 0,
+      "name": "b"
+    }
+  ],
+  "comments": [],
+  "samples": [
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      10,
+      20,
+      30,
+      40
+    ]
+  ]
+}

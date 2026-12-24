@@ -29,6 +29,14 @@ The checks on each pull request run
 `python3 tests/generate.py --check`, which fails if the files are not
 what `generate.py` writes.
 
+[`check_json_headers.py`](./check_json_headers.py) checks that the
+JSON examples in
+[JSON Header Files](../spec/encodings/header-files-json.md) match the
+schema and give the same values as the classic examples in
+[Header Files](../spec/encodings/header-files.md), and that the schema
+accepts headers that the classic encoding can write and rejects a set
+of invalid headers. It needs the `jsonschema` package.
+
 ## Expected Values
 
 `expected.json` holds an object with these keys:
@@ -112,6 +120,14 @@ implementation supports.
 - **Annotation files:** SKIP words forward and back, subtypes,
   channels and numbers, auxiliary information, a time resolution, and
   custom types.
+- **JSON header files:** the cases whose names start with `json-` are
+  copies of other cases, with every header file converted to
+  [JSON](../spec/encodings/header-files-json.md) as its Conversion
+  section describes, and the same expected values. They cover the
+  header file cases, formats 0, 16 and 212, samples per frame, skew,
+  byte offsets, a record that does not give its number of frames, and
+  multi-segment records with both layouts. Cases that test only the
+  classic encoding, such as its syntax, are not copied.
 
 ## Write Cases
 

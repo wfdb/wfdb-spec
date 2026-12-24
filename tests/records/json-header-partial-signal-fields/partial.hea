@@ -1,0 +1,29 @@
+{
+  "wfdb_version": "2.0",
+  "record_name": "partial",
+  "sampling_frequency": 100,
+  "files": [
+    {
+      "format": 0,
+      "signals": [
+        {
+          "baseline": 100,
+          "units": "mmHg"
+        },
+        {
+          "adc_gain": 50,
+          "adc_zero": 20
+        },
+        {
+          "adc_gain": 50,
+          "units": "uV"
+        },
+        {
+          "adc_gain": 50,
+          "baseline": -3,
+          "adc_resolution": 8
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "wfdb_version": "2.0",
+  "record_name": "fixed",
+  "sampling_frequency": 250,
+  "number_of_frames": 8,
+  "number_of_signals": 2,
+  "segments": [
+    {
+      "record_name": "fixed_0",
+      "length": 3
+    },
+    {
+      "record_name": "fixed_1",
+      "length": 2
+    },
+    {
+      "record_name": "fixed_0",
+      "length": 3
+    }
+  ]
+}

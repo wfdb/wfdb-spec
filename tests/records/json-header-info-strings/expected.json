@@ -1,0 +1,16 @@
+{
+  "description": "The header-info-strings case, with its header files in JSON.",
+  "spec": [
+    "spec/encodings/header-files-json.md",
+    "spec/encodings/header-files.md#comment-lines"
+  ],
+  "features": [
+    "json-headers"
+  ],
+  "record": "infostrings",
+  "comments": [
+    "first info string",
+    "second info string, with a # in it",
+    ""
+  ]
+}

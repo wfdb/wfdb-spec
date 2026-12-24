@@ -115,6 +115,13 @@ def main():
         write(sys.argv[1], sys.argv[3])
         return
     dump, command, directory, record, *rest = sys.argv[1:]
+    try:
+        with open(os.path.join(directory, record + ".hea"), "rb") as f:
+            start = f.read(64)
+    except OSError:
+        start = b""
+    if start.lstrip(b"\xef\xbb\xbf").lstrip(b" \t\r\n").startswith(b"{"):
+        fail("WFDB C does not read JSON header files", 3)
     proc = subprocess.run(
         [os.path.abspath(dump), record, *rest],
         cwd=directory,

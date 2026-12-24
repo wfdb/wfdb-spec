@@ -1,0 +1,22 @@
+{
+  "description": "The header-record-defaults case, with its header files in JSON.",
+  "spec": [
+    "spec/encodings/header-files-json.md",
+    "spec/model/records.md#record-fields"
+  ],
+  "features": [
+    "json-headers"
+  ],
+  "record": "defaults",
+  "header": {
+    "record_name": "defaults",
+    "sampling_frequency": 250.0,
+    "counter_frequency": 250.0,
+    "base_counter_value": 0.0,
+    "number_of_frames": null,
+    "base_time": null,
+    "base_date": null
+  },
+  "signals": [],
+  "comments": []
+}

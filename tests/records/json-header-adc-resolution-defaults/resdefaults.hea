@@ -1,0 +1,97 @@
+{
+  "wfdb_version": "2.0",
+  "record_name": "resdefaults",
+  "sampling_frequency": 100,
+  "files": [
+    {
+      "name": "resdefaults_8.dat",
+      "format": 8,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_16.dat",
+      "format": 16,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_24.dat",
+      "format": 24,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_32.dat",
+      "format": 32,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_61.dat",
+      "format": 61,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_80.dat",
+      "format": 80,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_160.dat",
+      "format": 160,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_212.dat",
+      "format": 212,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_310.dat",
+      "format": 310,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    },
+    {
+      "name": "resdefaults_311.dat",
+      "format": 311,
+      "signals": [
+        {
+          "adc_gain": 100
+        }
+      ]
+    }
+  ]
+}

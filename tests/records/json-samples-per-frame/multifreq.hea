@@ -1,0 +1,46 @@
+{
+  "wfdb_version": "2.0",
+  "record_name": "multifreq",
+  "sampling_frequency": 125,
+  "number_of_frames": 3,
+  "files": [
+    {
+      "name": "multifreq.dat",
+      "format": 16,
+      "block_size": 0,
+      "signals": [
+        {
+          "name": "slow",
+          "adc_gain": 200,
+          "baseline": 0,
+          "units": "mV",
+          "adc_resolution": 12,
+          "adc_zero": 0,
+          "initial_value": 10,
+          "checksum": 60
+        },
+        {
+          "name": "fast",
+          "samples_per_frame": 4,
+          "adc_gain": 200,
+          "baseline": 0,
+          "units": "mV",
+          "adc_resolution": 12,
+          "adc_zero": 0,
+          "initial_value": 1,
+          "checksum": 78
+        },
+        {
+          "name": "other",
+          "adc_gain": 200,
+          "baseline": 0,
+          "units": "mV",
+          "adc_resolution": 12,
+          "adc_zero": 0,
+          "initial_value": -10,
+          "checksum": -60
+        }
+      ]
+    }
+  ]
+}

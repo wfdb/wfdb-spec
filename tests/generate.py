@@ -27,6 +27,8 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
+from check import DATE, RECORD_LINE, SIGNAL_LINE, TIME
+
 HERE = Path(__file__).resolve().parent
 RECORDS = HERE / "records"
 WRITES = HERE / "writes"
@@ -1526,6 +1528,154 @@ def annotation_definition_outside_table():
     }
 
 
+# --- JSON header cases --------------------------------------------------
+
+
+def json_number(text):
+    value = float(text)
+    return int(value) if value.is_integer() else value
+
+
+def json_header(data):
+    """Convert a classic header file to a JSON header file.
+
+    This follows the Conversion section of JSON Header Files: fields that
+    the classic header writes as a placeholder are left out, and comments
+    are the info strings.
+    """
+    lines = [line.rstrip("\r") for line in data.decode().split("\n")]
+    record = None
+    signals, segments, comments = [], [], []
+    for number, line in enumerate(lines):
+        if line.lstrip(" \t").startswith("#"):
+            done = record is not None and len(signals) == int(record["signals"])
+            single = record is not None and record["segments"] is None
+            if done and single and line.startswith("#"):
+                if not (number == 0 and line.startswith("#wfdb")):
+                    comments.append(line[1:])
+            continue
+        if not line.strip(" \t"):
+            continue
+        fields = line.strip(" \t")
+        if record is None:
+            record = RECORD_LINE.fullmatch(fields).groupdict()
+        elif record["segments"] is not None:
+            name, length = fields.split()
+            segment = {} if name == "~" else {"record_name": name}
+            segments.append({**segment, "length": int(length)})
+        else:
+            signals.append(SIGNAL_LINE.fullmatch(fields).groupdict())
+
+    out = {"wfdb_version": "2.0", "record_name": record["name"]}
+    if record["freq"] is not None:
+        out["sampling_frequency"] = json_number(record["freq"])
+    if record["counter"] is not None:
+        out["counter_frequency"] = json_number(record["counter"])
+        if record["base"] is not None:
+            out["base_counter_value"] = json_number(record["base"])
+    frames = int(record["frames"] or 0)
+    if frames:
+        out["number_of_frames"] = frames
+    if record["time"] is not None:
+        h, m, sec, frac = TIME.fullmatch(record["time"]).groups()
+        out["base_time"] = f"{int(h):02d}:{int(m):02d}:{int(sec):02d}" + (
+            f".{frac}" if frac else ""
+        )
+    if record["date"] is not None:
+        d, m, y = (int(x) for x in DATE.fullmatch(record["date"]).groups())
+        if d and m and y:
+            out["base_date"] = f"{y:04d}-{m:02d}-{d:02d}"
+    if record["segments"] is not None:
+        out["number_of_signals"] = int(record["signals"])
+        out["segments"] = segments
+    elif signals:
+        files = []
+        for s in signals:
+            fmt = int(s["format"])
+            key = (s["file"], fmt, s["offset"], s["block"])
+            if not files or files[-1][0] != key:
+                item = {} if fmt == 0 else {"name": s["file"]}
+                item["format"] = fmt
+                if s["offset"] is not None:
+                    item["byte_offset"] = int(s["offset"])
+                if s["block"] is not None:
+                    item["block_size"] = int(s["block"])
+                files.append((key, {**item, "signals": []}))
+            signal = {}
+            if s["name"] is not None and s["name"].strip(" \t"):
+                signal["name"] = s["name"].strip(" \t")
+            for field, key, convert in (
+                ("spf", "samples_per_frame", int),
+                ("skew", "skew", int),
+            ):
+                if s[field] is not None:
+                    signal[key] = convert(s[field])
+            if s["gain"] is not None and float(s["gain"]) != 0:
+                signal["adc_gain"] = json_number(s["gain"])
+            for field, key in (("baseline", "baseline"), ("units", "units")):
+                if s[field] is not None:
+                    signal[key] = int(s[field]) if field == "baseline" else s[field]
+            if s["res"] is not None and int(s["res"]) != 0:
+                signal["adc_resolution"] = int(s["res"])
+            for field, key in (("zero", "adc_zero"), ("init", "initial_value")):
+                if s[field] is not None:
+                    signal[key] = int(s[field])
+            checksum = s["checksum"]
+            if checksum is not None and (frames or int(checksum)):
+                signal["checksum"] = int(checksum)
+            files[-1][1]["signals"].append(signal)
+        out["files"] = [item for _, item in files]
+    if comments:
+        out["comments"] = comments
+    return (json.dumps(out, indent=2) + "\n").encode()
+
+
+# Cases that are also given with their header files in JSON. Cases that
+# test only the classic encoding, such as its syntax, are not.
+JSON_CASES = [
+    "header_record_defaults",
+    "header_record_fields",
+    "header_info_strings",
+    "header_signal_defaults",
+    "header_partial_signal_fields",
+    "header_adc_resolution_defaults",
+    "format0",
+    "format16",
+    "format212",
+    "samples_per_frame",
+    "skew",
+    "byte_offset",
+    "signal_file_unknown_length",
+    "multi_segment_fixed",
+    "multi_segment_variable",
+]
+
+
+def json_case(source):
+    def make():
+        data = source()
+        files = {
+            name: json_header(content) if name.endswith(".hea") else content
+            for name, content in data["files"].items()
+        }
+        name = source.__name__.replace("_", "-")
+        return {
+            "description": f"The {name} case, with its header files in JSON.",
+            "spec": ["spec/encodings/header-files-json.md", *data["spec"]],
+            "files": files,
+            "expected": data["expected"],
+        }
+
+    make.__name__ = "json_" + source.__name__
+    return make
+
+
+for _source in [f for f in list(CASES) if f.__name__ in JSON_CASES]:
+    case(json_case(_source))
+if len([f for f in CASES if f.__name__.startswith("json_")]) != len(JSON_CASES):
+    raise ValueError("a case in JSON_CASES does not exist")
+
+
 # --- Write cases --------------------------------------------------------
 
 # Each write case gives what a writer is asked to write, in the form of
@@ -1884,6 +2034,7 @@ FEATURES = {
         "Annotation time resolution and custom types",
         "spec/encodings/annotation-files.md#definitions",
     ),
+    "json-headers": ("JSON header files", "spec/encodings/header-files-json.md"),
 }
 
 # The features that each test case covers.
@@ -1934,6 +2085,11 @@ CASE_FEATURES = {
     "annotation-definitions": ["annotation-definitions"],
     "annotation-definition-outside-table": ["annotation-definitions"],
 }
+# The JSON versions of cases test only JSON header files, so that an
+# implementation that does not read them still supports the features of
+# the classic cases.
+for _name in JSON_CASES:
+    CASE_FEATURES["json-" + _name.replace("_", "-")] = ["json-headers"]
 
 
 # The writing features that the write cases cover.

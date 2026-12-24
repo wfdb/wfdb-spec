@@ -4,6 +4,12 @@ Changes to the WFDB specification are listed here. Versions follow
 [Semantic Versioning](https://semver.org), as described in
 [GOVERNANCE.md](./GOVERNANCE.md#versions).
 
+## Unreleased
+
+- Added JSON header files, an encoding of the header file in JSON,
+  with a JSON Schema. Readers must read header files in both
+  encodings.
+
 ## 1.0.0 (2026-12-23)
 
 - Rewrote the specification from the WFDB Application Guide and the
