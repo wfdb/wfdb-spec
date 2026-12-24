@@ -21,6 +21,7 @@ to the layout calibration for variable-layout records.
 """
 
 import datetime
+import inspect
 import json
 import os
 import sys
@@ -188,6 +189,13 @@ def read_annotations(path, annotator):
     return result
 
 
+# WFDB Python reads JSON header files from the version whose write_record can
+# write them. Older versions have no write_record.
+READS_JSON_HEADERS = hasattr(wfdb, "write_record") and (
+    "header_encoding" in inspect.signature(wfdb.write_record).parameters
+)
+
+
 def json_header(path):
     """Whether the record's header file is a JSON header file."""
     try:
@@ -258,7 +266,7 @@ def main():
         return
     command, directory, record, *rest = sys.argv[1:]
     path = os.path.join(directory, record)
-    if json_header(path):
+    if not READS_JSON_HEADERS and json_header(path):
         unsupported("WFDB Python does not read JSON header files")
     try:
         if command == "annotations":
