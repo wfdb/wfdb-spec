@@ -36,8 +36,8 @@ authors:
   - given-names: Benjamin
     family-names: Moody
     affiliation: MIT
-version: 1.0.0
-date-released: "2026-12-23"
+version: 2.0.0
+date-released: "YYYY-MM-DD"
 doi: 10.5281/zenodo.25547459
 identifiers:
   - type: doi
