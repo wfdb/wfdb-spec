@@ -9,6 +9,9 @@ Changes to the WFDB specification are listed here. Versions follow
 - Added JSON header files, an encoding of the header file in JSON,
   with a JSON Schema. Readers must read header files in both
   encodings.
+- Added record archives: a record, its segments and its annotation
+  files in a single `.wfdb` file, which is a ZIP file with every file
+  stored uncompressed. Readers must read records in archives.
 
 ## 1.0.0 (2026-12-23)
 

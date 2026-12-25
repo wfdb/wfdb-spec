@@ -189,10 +189,13 @@ def run_write_case(adapter, case):
             return {**result, "status": "pass", "messages": []}
         if proc.returncode != 0:
             return {**result, "status": "error", "messages": [message or "failed"]}
+        archive = given.get("archive", False)
         if "annotations" in given:
-            got, problems = check_annotations(tmp, given["record"], given["annotator"])
+            got, problems = check_annotations(
+                tmp, given["record"], given["annotator"], archive=archive
+            )
         else:
-            got, problems = check_record(tmp, given["record"])
+            got, problems = check_record(tmp, given["record"], archive=archive)
     diffs = list(problems)
     if got is not None:
         for key in COMPARED:

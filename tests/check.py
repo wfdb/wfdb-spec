@@ -4,15 +4,19 @@
 annotation files directly from the specification, using only the Python
 standard library, so that the check does not depend on any WFDB
 implementation. It reads only what the write cases need: single-segment
-records, and the formats that the write cases use.
+records, and the formats that the write cases use, in a directory or a
+record archive.
 
 Each function returns what it read, in the form of `expected.json`, and
 a list of the ways in which the files do not follow the specification.
 """
 
+import contextlib
 import json
 import re
 import struct
+import tempfile
+import zipfile
 from pathlib import Path
 
 # A record name, from spec/model/records.md#record-names.
@@ -415,8 +419,8 @@ def read_samples(directory, values, problems):
     return samples
 
 
-def check_record(directory, record):
-    """Read and check a record that a writer wrote."""
+def check_record_files(directory, record):
+    """Read and check a record in a directory."""
     problems = []
     path = Path(directory) / f"{record}.hea"
     if not path.is_file():
@@ -442,6 +446,21 @@ def check_record(directory, record):
     return values, problems
 
 
+def check_record(directory, record, *, archive=False, writer=True):
+    """Read and check a record that a writer wrote.
+
+    With `archive`, the record is in the record archive `<record>.wfdb`
+    in `directory`, and `writer` says whether to check the archive
+    against what writers must do, as well as read it.
+    """
+    problems = []
+    with record_files(directory, record, problems, archive, writer) as path:
+        if path is None:
+            return None, problems
+        values, more = check_record_files(path, record)
+    return values, problems + more
+
+
 # --- Annotation files ---------------------------------------------------
 
 
@@ -450,7 +469,7 @@ def signed8(value):
     return value - 256 if value >= 128 else value
 
 
-def check_annotations(directory, record, annotator):
+def check_annotation_files(directory, record, annotator):
     """Read and check an annotation file that a writer wrote."""
     problems = []
     path = Path(directory) / f"{record}.{annotator}"
@@ -528,6 +547,79 @@ def check_annotations(directory, record, annotator):
     return {"annotations": out}, problems
 
 
+# --- Record archives ----------------------------------------------------
+
+
+def extract_archive(path, destination, problems, *, writer):
+    """Extract the files of a record archive into a directory.
+
+    Files in directories are left out, as readers ignore them. With
+    `writer`, the archive is also checked against what writers must do:
+    every file stored uncompressed and unencrypted, at the top level, with
+    no name repeated. Returns whether the archive holds the record's
+    header file.
+    """
+    record = path.name.removesuffix(".wfdb")
+    try:
+        archive = zipfile.ZipFile(path)
+    except (OSError, zipfile.BadZipFile) as e:
+        problems.append(f"{path.name} is not a ZIP file: {e}")
+        return False
+    names = set()
+    with archive:
+        for info in archive.infolist():
+            name = info.filename
+            if writer:
+                if name.endswith("/"):
+                    problems.append(f"{path.name} holds a directory, {name}")
+                elif "/" in name:
+                    problems.append(f"{path.name}: {name} is not at the top level")
+                if info.compress_type != zipfile.ZIP_STORED:
+                    problems.append(f"{path.name}: {name} is compressed")
+                if info.flag_bits & 1:
+                    problems.append(f"{path.name}: {name} is encrypted")
+                if name in names:
+                    problems.append(f"{path.name} holds {name} more than once")
+            names.add(name)
+            if "/" in name:
+                continue
+            try:
+                (destination / name).write_bytes(archive.read(info))
+            except (RuntimeError, NotImplementedError, zipfile.BadZipFile) as e:
+                problems.append(f"{path.name}: cannot read {name}: {e}")
+                return False
+    if f"{record}.hea" not in names:
+        problems.append(f"{path.name} has no header file {record}.hea")
+        return False
+    return True
+
+
+@contextlib.contextmanager
+def record_files(directory, record, problems, archive, writer):
+    """Give the directory that holds a record's files, or None."""
+    if not archive:
+        yield Path(directory)
+        return
+    path = Path(directory) / f"{record}.wfdb"
+    if not path.is_file():
+        problems.append(f"no record archive {record}.wfdb")
+        yield None
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        ok = extract_archive(path, Path(tmp), problems, writer=writer)
+        yield Path(tmp) if ok else None
+
+
+def check_annotations(directory, record, annotator, *, archive=False, writer=True):
+    """Read and check an annotation file that a writer wrote."""
+    problems = []
+    with record_files(directory, record, problems, archive, writer) as path:
+        if path is None:
+            return None, problems
+        values, more = check_annotation_files(path, record, annotator)
+    return values, problems + more
+
+
 # --- Self-test ----------------------------------------------------------
 
 # Test records that the checker does not read, and why.
@@ -555,12 +647,17 @@ def self_test():
         if "segments" in expected or "error" in expected or case.name in NOT_CHECKED:
             continue
         record = expected["record"]
+        archive = record.endswith(".wfdb")
+        options = {"archive": archive, "writer": False}
+        record = record.removesuffix(".wfdb")
         if "annotations" in expected:
-            got, problems = check_annotations(case, record, expected["annotator"])
+            got, problems = check_annotations(
+                case, record, expected["annotator"], **options
+            )
         elif "samples" in expected:
             if any(s["format"] not in INVALID for s in expected["signals"]):
                 continue
-            got, problems = check_record(case, record)
+            got, problems = check_record(case, record, **options)
         else:
             problems = []
             got = read_header_file(case / f"{record}.hea", problems)

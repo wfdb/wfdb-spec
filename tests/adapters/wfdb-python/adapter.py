@@ -9,7 +9,7 @@ Usage:
 
 Prints what WFDB Python reads, in the form described in
 tests/adapters/README.md, or writes what input.json describes with
-wfdb.wrsamp or wfdb.wrann.
+wfdb.wrsamp or wfdb.wrann, or wfdb.write_signals for a record archive.
 
 WFDB Python leaves some fields as None when a header file does not give
 them, and applies its own defaults when it uses them. These fields are
@@ -136,14 +136,17 @@ def read_record(path):
         for name, n in zip(h.seg_name, h.seg_len, strict=True)
     ]
     # The signals are those of the layout segment of a variable-layout
-    # record, or of the first segment of a fixed-layout record.
-    layout = wfdb.rdheader(os.path.join(os.path.dirname(path), h.seg_name[0]))
-    result["signals"] = [
-        {k: s[k] for k in ("adc_gain", "baseline", "units", "name") if k in s}
-        for s in signal_fields(layout)
-    ]
-    result["comments"] = h.comments
+    # record, or of the first segment of a fixed-layout record, which WFDB
+    # Python gives as the record's metadata.
     r = wfdb.read_record(path, kind="digital", layout="expanded")
+    result["signals"] = []
+    for channel, signal in zip(r.metadata.channels, r.metadata.signals, strict=True):
+        fields = {"name": signal.name or None}
+        put(fields, "adc_gain", channel.logical.adc_gain)
+        put(fields, "baseline", channel.logical.baseline)
+        put(fields, "units", channel.logical.units)
+        result["signals"].append(fields)
+    result["comments"] = h.comments
     samples = []
     for values in r.signals.values:
         data = np.ma.getdata(values)
@@ -230,6 +233,32 @@ def write(directory, given):
     if any(s["file_name"] != given["record"] + ".dat" for s in signals):
         unsupported("wrsamp writes every signal to RECORD.dat")
     header = given["header"]
+    base_time = header.get("base_time")
+    base_date = header.get("base_date")
+    base_time = datetime.time.fromisoformat(base_time) if base_time else None
+    base_date = datetime.date.fromisoformat(base_date) if base_date else None
+    if given.get("archive"):
+        # The record is written to RECORD.wfdb, with invalid samples masked
+        values = np.ma.array(
+            [[0 if v is None else v for v in x] for x in given["samples"]],
+            mask=[[v is None for v in x] for x in given["samples"]],
+            dtype=np.int64,
+        ).T
+        wfdb.write_signals(
+            os.path.join(directory, given["record"] + ".wfdb"),
+            values,
+            fs=header["sampling_frequency"],
+            kind="digital",
+            formats=[str(s["format"]) for s in signals],
+            channel_names=[s["name"] for s in signals],
+            units=[s["units"] for s in signals],
+            adc_gain=[s["adc_gain"] for s in signals],
+            baseline=[s["baseline"] for s in signals],
+            comments=given["comments"] or None,
+            base_time=base_time,
+            base_date=base_date,
+        )
+        return
     samples = np.array(
         [
             [INVALID[str(s["format"])] if v is None else v for v in values]
@@ -237,8 +266,6 @@ def write(directory, given):
         ],
         dtype=np.int64,
     ).T
-    base_time = header.get("base_time")
-    base_date = header.get("base_date")
     wfdb.wrsamp(
         given["record"],
         fs=header["sampling_frequency"],
@@ -249,8 +276,8 @@ def write(directory, given):
         adc_gain=[s["adc_gain"] for s in signals],
         baseline=[s["baseline"] for s in signals],
         comments=given["comments"] or None,
-        base_time=datetime.time.fromisoformat(base_time) if base_time else None,
-        base_date=datetime.date.fromisoformat(base_date) if base_date else None,
+        base_time=base_time,
+        base_date=base_date,
         write_dir=directory,
     )
 

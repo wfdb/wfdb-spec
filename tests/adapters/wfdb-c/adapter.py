@@ -97,10 +97,13 @@ def write_input(given):
 
 
 def write(dump, directory):
+    given = json.load(sys.stdin)
+    if given.get("archive"):
+        fail("WFDB C does not write record archives", 3)
     program = os.path.join(os.path.dirname(os.path.abspath(dump)), "write")
     proc = subprocess.run(
         [program],
-        input=write_input(json.load(sys.stdin)),
+        input=write_input(given),
         cwd=directory,
         env={**os.environ, "WFDB": "."},
         capture_output=True,
@@ -115,6 +118,8 @@ def main():
         write(sys.argv[1], sys.argv[3])
         return
     dump, command, directory, record, *rest = sys.argv[1:]
+    if record.endswith(".wfdb"):
+        fail("WFDB C does not read record archives", 3)
     try:
         with open(os.path.join(directory, record + ".hea"), "rb") as f:
             start = f.read(64)

@@ -24,6 +24,8 @@ A conforming reader:
 - MUST read header files in both encodings: the
   [classic encoding](./encodings/header-files.md) and
   [JSON](./encodings/header-files-json.md).
+- MUST read records in
+  [record archives](./encodings/record-archives.md).
 - MUST apply the values of fields that are not given, as listed in the
   [data model](./README.md#contents).
 - MUST treat the
@@ -45,6 +47,11 @@ A conforming writer:
   earlier versions of this specification, including WFDB C 10.7, read
   only the classic encoding, so writers SHOULD write classic header
   files unless JSON is requested.
+- MAY write a record in a
+  [record archive](./encodings/record-archives.md). Readers that
+  follow earlier versions of this specification, including WFDB C
+  10.7, do not read archives, so writers SHOULD write the files of a
+  record in a directory unless an archive is requested.
 - MUST end every annotation file with an
   [end of file word](./encodings/annotation-files.md#annotations).
 - SHOULD follow every recommendation (SHOULD) of the encodings, so
