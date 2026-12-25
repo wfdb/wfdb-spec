@@ -4,7 +4,11 @@ Changes to the WFDB specification are listed here. Versions follow
 [Semantic Versioning](https://semver.org), as described in
 [GOVERNANCE.md](./GOVERNANCE.md#versions).
 
-## Unreleased
+## 2.0.0 (YYYY-MM-DD)
+
+This is a major version because readers that follow version 1.0.0,
+including WFDB C 10.7, do not read JSON header files or record
+archives.
 
 - Added JSON header files, an encoding of the header file in JSON,
   with a JSON Schema. Readers must read header files in both
