@@ -1,6 +1,6 @@
 # WFDB Specification
 
-> **Status:** Version 2.0.0, released on YYYY-MM-DD. It is based on
+> **Status:** Version 2.0.0, released on 2026-12-26. It is based on
 > the WFDB format as written by WFDB C up to version 10.7, and as
 > found in published databases, and adds JSON header files and record
 > archives, which WFDB C 10.7 does not read. Where it deliberately
