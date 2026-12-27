@@ -44,6 +44,9 @@ identifiers:
     value: 10.5281/zenodo.25547459
     description: All versions of the specification
   - type: doi
+    value: 10.5281/zenodo.25670386
+    description: Version 2.0.0
+  - type: doi
     value: 10.5281/zenodo.25547460
     description: Version 1.0.0
 license: MIT

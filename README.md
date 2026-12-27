@@ -53,7 +53,9 @@ To cite the specification, use its DOI,
 [10.5281/zenodo.25547459](https://doi.org/10.5281/zenodo.25547459),
 which always resolves to the latest version. Each version also has its
 own DOI, listed on [Zenodo](https://doi.org/10.5281/zenodo.25547459):
-version 1.0.0 is
+version 2.0.0 is
+[10.5281/zenodo.25670386](https://doi.org/10.5281/zenodo.25670386),
+and version 1.0.0 is
 [10.5281/zenodo.25547460](https://doi.org/10.5281/zenodo.25547460).
 [CITATION.cff](./CITATION.cff) gives the authors and other details.
 
