@@ -1,18 +1,16 @@
 {
   "name": "WFDB Python",
-  "version": "6.3.0",
+  "version": "7.0.0",
   "url": "https://github.com/MIT-LCP/wfdb-python",
-  "date": "2026-12-21",
+  "date": "2026-12-28",
   "results": [
     {
       "case": "annotation-definition-outside-table",
       "features": [
         "annotation-definitions"
       ],
-      "status": "differs",
-      "messages": [
-        "custom_types: expected 1 items, got 0"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "annotation-definitions",
@@ -26,6 +24,46 @@
       "case": "annotations",
       "features": [
         "annotations"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "archive",
+      "features": [
+        "record-archives"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "archive-annotations",
+      "features": [
+        "record-archives"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "archive-extra-files",
+      "features": [
+        "record-archives"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "archive-multi-segment",
+      "features": [
+        "record-archives"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "archive-zip64",
+      "features": [
+        "record-archives"
       ],
       "status": "pass",
       "messages": []
@@ -225,19 +263,8 @@
       "features": [
         "default-values"
       ],
-      "status": "differs",
-      "messages": [
-        "signals[0].adc_resolution: expected null, got 12",
-        "signals[1].adc_resolution: expected null, got 12",
-        "signals[2].adc_resolution: expected null, got 12",
-        "signals[3].adc_resolution: expected null, got 12",
-        "signals[4].adc_resolution: expected null, got 12",
-        "signals[5].adc_resolution: expected null, got 8",
-        "signals[6].adc_resolution: expected null, got 16",
-        "signals[7].adc_resolution: expected null, got 12",
-        "signals[8].adc_resolution: expected null, got 10",
-        "signals[9].adc_resolution: expected null, got 10"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "header-info-strings",
@@ -260,22 +287,16 @@
       "features": [
         "header-syntax"
       ],
-      "status": "differs",
-      "messages": [
-        "header.base_counter_value: expected -0.25, got -2.5"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "header-partial-signal-fields",
       "features": [
         "default-values"
       ],
-      "status": "differs",
-      "messages": [
-        "signals[0].adc_resolution: expected null, got 12",
-        "signals[1].adc_resolution: expected null, got 12",
-        "signals[2].adc_resolution: expected null, got 12"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "header-record-defaults",
@@ -299,10 +320,8 @@
       "features": [
         "default-values"
       ],
-      "status": "differs",
-      "messages": [
-        "signals[0].adc_resolution: expected null, got 12"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "header-syntax",
@@ -316,6 +335,126 @@
       "case": "header-zero-date",
       "features": [
         "base-time-and-date"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-byte-offset",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-format0",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-format16",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-format212",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-header-adc-resolution-defaults",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-header-info-strings",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-header-partial-signal-fields",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-header-record-defaults",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-header-record-fields",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-header-signal-defaults",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-multi-segment-fixed",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-multi-segment-variable",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-samples-per-frame",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-signal-file-unknown-length",
+      "features": [
+        "json-headers"
+      ],
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "json-skew",
+      "features": [
+        "json-headers"
       ],
       "status": "pass",
       "messages": []
@@ -416,10 +555,16 @@
       "features": [
         "write-annotations"
       ],
-      "status": "error",
-      "messages": [
-        "ValueError: The 'num' field must only contain non-negative integers up to 127"
-      ]
+      "status": "pass",
+      "messages": []
+    },
+    {
+      "case": "write-archive",
+      "features": [
+        "write-archives"
+      ],
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-format16",
@@ -428,10 +573,8 @@
         "write-format-16",
         "write-invalid-samples"
       ],
-      "status": "differs",
-      "messages": [
-        "signal 0: checksum 32768 is not a signed 16-bit integer (should be -32768)"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-format212",
@@ -439,10 +582,8 @@
         "write-format-212",
         "write-invalid-samples"
       ],
-      "status": "differs",
-      "messages": [
-        "signal 0: checksum 63489 is not a signed 16-bit integer (should be -2047)"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-format212-two-signals",
@@ -450,10 +591,8 @@
         "write-format-212",
         "write-invalid-samples"
       ],
-      "status": "differs",
-      "messages": [
-        "signal 1: checksum 63495 is not a signed 16-bit integer (should be -2041)"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-format24",
@@ -479,20 +618,16 @@
         "write-format-80",
         "write-invalid-samples"
       ],
-      "status": "differs",
-      "messages": [
-        "signal 0: checksum 65508 is not a signed 16-bit integer (should be -28)"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-info-strings",
       "features": [
         "write-info-strings"
       ],
-      "status": "differs",
-      "messages": [
-        "comments: expected [\"Age: 58  Sex: M\", \"  indented, with a # in it\", \"last\"], got [\" Age: 58  Sex: M\", \"   indented, with a # in it\", \" last\"]"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-record-fields",
@@ -516,45 +651,32 @@
       "features": [
         "write-refusals"
       ],
-      "status": "differs",
-      "messages": [
-        "expected an error (a comment cannot contain a line break), but wrote it",
-        "a line after the signal lines: 'second line'",
-        "comments: expected [\"first line\\nsecond line\"], got [\" first line\"]"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-reject-name-hyphen",
       "features": [
         "write-refusals"
       ],
-      "status": "differs",
-      "messages": [
-        "expected an error (a record name must not start with a hyphen), but wrote it",
-        "invalid record name: '-rec'"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-reject-name-long",
       "features": [
         "write-refusals"
       ],
-      "status": "differs",
-      "messages": [
-        "expected an error (a record name must be at most 50 characters long), but wrote it",
-        "invalid record name: 'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr'"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-reject-name-non-ascii",
       "features": [
         "write-refusals"
       ],
-      "status": "differs",
-      "messages": [
-        "expected an error (a record name must contain only ASCII letters, digits, _ and -), but wrote it",
-        "invalid record name: 'r\u00e9c'"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-reject-sampling-frequency",
@@ -577,11 +699,8 @@
       "features": [
         "write-refusals"
       ],
-      "status": "differs",
-      "messages": [
-        "expected an error (units must not be empty), but wrote it",
-        "signal 0: invalid units ''"
-      ]
+      "status": "pass",
+      "messages": []
     },
     {
       "case": "write-reject-units-space",

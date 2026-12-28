@@ -2,7 +2,7 @@
   "name": "WFDB C",
   "version": "10.7.0",
   "url": "https://github.com/bemoody/wfdb",
-  "date": "2026-12-21",
+  "date": "2026-12-28",
   "results": [
     {
       "case": "annotation-definition-outside-table",
@@ -27,6 +27,56 @@
       ],
       "status": "pass",
       "messages": []
+    },
+    {
+      "case": "archive",
+      "features": [
+        "record-archives"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read record archives"
+      ]
+    },
+    {
+      "case": "archive-annotations",
+      "features": [
+        "record-archives"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read record archives"
+      ]
+    },
+    {
+      "case": "archive-extra-files",
+      "features": [
+        "record-archives"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read record archives"
+      ]
+    },
+    {
+      "case": "archive-multi-segment",
+      "features": [
+        "record-archives"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read record archives"
+      ]
+    },
+    {
+      "case": "archive-zip64",
+      "features": [
+        "record-archives"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read record archives"
+      ]
     },
     {
       "case": "byte-offset",
@@ -320,6 +370,156 @@
       ]
     },
     {
+      "case": "json-byte-offset",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-format0",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-format16",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-format212",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-header-adc-resolution-defaults",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-header-info-strings",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-header-partial-signal-fields",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-header-record-defaults",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-header-record-fields",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-header-signal-defaults",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-multi-segment-fixed",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-multi-segment-variable",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-samples-per-frame",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-signal-file-unknown-length",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
+      "case": "json-skew",
+      "features": [
+        "json-headers"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not read JSON header files"
+      ]
+    },
+    {
       "case": "multi-segment-fixed",
       "features": [
         "fixed-layout"
@@ -417,6 +617,16 @@
       ],
       "status": "pass",
       "messages": []
+    },
+    {
+      "case": "write-archive",
+      "features": [
+        "write-archives"
+      ],
+      "status": "unsupported",
+      "messages": [
+        "WFDB C does not write record archives"
+      ]
     },
     {
       "case": "write-format16",
